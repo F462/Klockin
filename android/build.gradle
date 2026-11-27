@@ -30,10 +30,20 @@ subprojects{
 }
 
 allprojects {
+    // Detox (E2E testing): exposes the prebuilt native Android driver AAR.
+    // Gated behind the `enableDetox` Gradle property: bare `-PenableDetox` or
+    // `-PenableDetox=true` enables it, `-PenableDetox=false` disables it, and
+    // omitting it (release / F-Droid builds) keeps the prebuilt binary AAR in
+    // node_modules out of dependency resolution.
+    def enableDetox = {
+        def v = findProperty('enableDetox')
+        v == null ? hasProperty('enableDetox') : v.toString().toBoolean()
+    }()
     repositories {
-        // Detox (E2E testing): exposes the prebuilt native Android driver AAR.
-        maven {
-            url("$rootDir/../node_modules/detox/Detox-android")
+        if (enableDetox) {
+            maven {
+                url("$rootDir/../node_modules/detox/Detox-android")
+            }
         }
     }
 }
