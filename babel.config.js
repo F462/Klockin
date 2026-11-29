@@ -4,5 +4,6 @@ module.exports = {
 		'react-native-paper/babel',
 		'react-native-worklets/plugin',
 		'./babel-plugin-inline-text',
+		'./babel-plugin-inline-ads-flag',
 	],
 };

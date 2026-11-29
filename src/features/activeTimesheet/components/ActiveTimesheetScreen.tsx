@@ -25,6 +25,7 @@ import {
 	selectSelectedActivityId,
 } from 'src/features/activities/context/activitiesSelectors';
 import {activitySelected} from 'src/features/activities/context/activitiesSlice';
+import {AdBanner} from 'src/features/ads/components/AdBanner';
 import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
 import {
 	selectSelectedProject,
@@ -369,6 +370,7 @@ export const ActiveTimesheetScreen = () => {
 				)}
 				<TimesheetListOfCurrentDay />
 			</RefreshView>
+			<AdBanner />
 		</View>
 	);
 };

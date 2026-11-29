@@ -72,6 +72,11 @@ Gradle:
       - showInUi: false
         prebuild:
           - export NODE_OPTIONS="--max_old_space_size=4096"
+          # F-Droid requires ad-free builds: ADS_ENABLED=false makes the JS
+          # bundle and the Gradle build exclude Google Mobile Ads (AdMob)
+          # entirely (see metro.config.js, babel-plugin-inline-ads-flag.js and
+          # android/settings.gradle).
+          - export ADS_ENABLED=false
           # Yarn 4 (Berry): use --immutable to enforce the committed lockfile.
           - yarn install --immutable
           - yarn react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dir android/app/src/main/res

@@ -1,6 +1,72 @@
 pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
 plugins { id("com.facebook.react.settings") }
-extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+
+/**
+ * Ads (Google Mobile Ads / AdMob) are enabled by default. Ad-free builds (e.g.
+ * the F-Droid build) export `ADS_ENABLED=false`, which removes the proprietary
+ * AdMob library from React Native autolinking so no closed-source binaries end
+ * up in the APK (the JS bundle is handled by metro.config.js / babel).
+ */
+// Ads are disabled only when `ADS_ENABLED` is explicitly set to a falsy value
+// (`false`/`0`/empty). Unset means *enabled*. This matches
+// `babel-plugin-inline-ads-flag.js` and `metro.config.js`.
+def adsEnv = System.getenv('ADS_ENABLED')
+def adsEnabled = !(adsEnv == 'false' || adsEnv == '0' || adsEnv == '')
+def adsLibraryName = 'react-native-google-mobile-ads'
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    if (adsEnabled) {
+        ex.autolinkLibrariesFromCommand()
+    } else {
+        // Generate the autolinking config, strip the AdMob library, and link
+        // from the filtered file. The library is then neither included as a
+        // Gradle subproject nor linked into the app, so the Google Mobile Ads
+        // SDK never ends up in the build.
+        //
+        // IMPORTANT: the filtered config must be written to a path *different*
+        // from the plugin's own cache file (`build/generated/autolinking/
+        // autolinking.json`). `autolinkLibrariesFromConfigFile` copies the
+        // given file onto that cache file; if the source were the same path it
+        // would be a file-to-itself copy, which throws a FileNotFoundException
+        // (see `ReactSettingsExtension.autolinkLibrariesFromConfigFile`).
+        // Work with plain `java.io.File`s: in a settings file
+        // `layout.rootDirectory.dir(...)` returns a concrete `Directory` that
+        // exposes `.asFile` but not `.get()`.
+        def rootDir = layout.rootDirectory.asFile
+        def projectRoot = layout.rootDirectory.dir('..').asFile
+        def filteredConfigDir = new File(rootDir, 'build/autolinking-filtered')
+        filteredConfigDir.mkdirs()
+        def filteredConfigFile = new File(filteredConfigDir, 'autolinking.json')
+
+        // Run the RN CLI with an absolute path (a `List` has no
+        // `execute(workingDir)` overload), so the working directory doesn't
+        // matter.
+        def cliBin = new File(projectRoot, 'node_modules/@react-native-community/cli/build/bin.js')
+        def proc = ['node', cliBin.absolutePath, 'config'].execute()
+        def output = proc.in.text
+        def errorOutput = proc.err.text
+        def exitCode = proc.waitFor()
+        if (exitCode != 0) {
+            throw new GradleException(
+                "Failed to generate the React Native autolinking config (exit code ${exitCode}): ${errorOutput}"
+            )
+        }
+        def autolinkingConfig = new groovy.json.JsonSlurper().parseText(output)
+        autolinkingConfig.dependencies.remove(adsLibraryName)
+        filteredConfigFile.text = new groovy.json.JsonOutput().toJson(autolinkingConfig)
+
+        // Invalidate the plugin's lockfile cache (the "<lockfile>.sha" files in
+        // `build/generated/autolinking`) so the next ads-enabled build
+        // regenerates its full config instead of reusing this filtered one
+        // (the cache is keyed only on the lockfiles, not on ADS_ENABLED).
+        def pluginCacheDir = new File(rootDir, 'build/generated/autolinking')
+        if (pluginCacheDir.isDirectory()) {
+            fileTree(pluginCacheDir).matching { include '*.sha' }.each { it.delete() }
+        }
+
+        ex.autolinkLibrariesFromConfigFile(filteredConfigFile)
+    }
+}
 rootProject.name = 'Klockin'
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')

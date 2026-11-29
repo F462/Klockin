@@ -3,7 +3,12 @@
   "compilerOptions": {
     "rootDir": ".",
     "module": "nodenext",
-    "moduleResolution": "nodenext"
+    "moduleResolution": "nodenext",
+    "paths": {
+      "react-native-google-mobile-ads": [
+        "./node_modules/react-native-google-mobile-ads/lib/typescript/commonjs/index"
+      ]
+    }
   },
   "include": [
     "*.js",

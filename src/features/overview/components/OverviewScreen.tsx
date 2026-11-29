@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {Text, useTheme} from 'react-native-paper';
 
+import {AdBanner} from 'src/features/ads/components/AdBanner';
 import {useAppDispatch} from 'src/features/data/context/store';
 import {useAppNavigation} from 'src/features/navigation/context/hooks';
 import {useStyle} from 'src/features/theming/utils/useStyle';
@@ -166,6 +167,7 @@ export const OverviewScreen = () => {
 						onDayPress={(date) => navigation.navigate('Timesheets', {date})}
 					/>
 				)}
+				<AdBanner />
 			</View>
 		</RefreshView>
 	);
