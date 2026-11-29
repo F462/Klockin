@@ -5,6 +5,8 @@ import {Ndef, NfcTech} from 'react-native-nfc-manager';
 import {
 	activeTimesheetReducer,
 	newTimesheetStarted,
+	notificationPausedSet,
+	timesheetStopped,
 } from 'src/features/activeTimesheet/context/activeTimesheetSlice';
 import {
 	activitiesReducer,
@@ -338,5 +340,44 @@ describe('nfcTagDetected', () => {
 		expect(store.getState().activeTimesheet.activeTimesheetId).toEqual(
 			'running',
 		);
+	});
+
+	it("starts a new timesheet with the tag's config when the notification is paused", async () => {
+		const store = configureTestStore() as TestStore;
+
+		// Register the NFC tag with its own project/activity.
+		await store.dispatch(nfcRegisterTag(TAG_ID));
+		store.dispatch(nfcTagUpdated({id: TAG_ID, projectId: 7, activityId: 9}));
+
+		// Simulate the user pausing the active timesheet via the notification:
+		// the timesheet is stopped and the paused flag is set, but no new
+		// timesheet is active yet.
+		store.dispatch(newTimesheetStarted(runningTimesheet));
+		store.dispatch(timesheetStopped('running'));
+		store.dispatch(
+			notificationPausedSet({
+				paused: true,
+				template: {project: 1, activity: 2},
+			}),
+		);
+
+		expect(store.getState().activeTimesheet.activeTimesheetId).toBeUndefined();
+		expect(store.getState().activeTimesheet.notificationPaused).toBe(true);
+
+		// Scanning the NFC tag while paused should start a new timesheet using
+		// the tag's configured project and activity, and clear the paused state.
+		const result = await store.dispatch(nfcTagDetected(TAG_ID));
+
+		expect(nfcTagDetected.fulfilled.match(result)).toBe(true);
+
+		const {activeTimesheetId, notificationPaused} =
+			store.getState().activeTimesheet;
+		expect(activeTimesheetId).toEqual(expect.any(String));
+		expect(notificationPaused).toBe(false);
+
+		const timesheet =
+			store.getState().timesheets.timesheets[activeTimesheetId as string];
+		expect(timesheet.project).toBe(7);
+		expect(timesheet.activity).toBe(9);
 	});
 });

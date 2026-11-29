@@ -8,7 +8,11 @@ import NfcManager, {
 } from 'react-native-nfc-manager';
 
 import {selectIsSessionUnlocked} from 'src/features/appState/context/appStateSelectors';
-import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
+import {
+	useAppDispatch,
+	useAppSelector,
+	waitForStoreRehydration,
+} from 'src/features/data/context/store';
 import {navigateToScreen} from 'src/features/navigation/context/navigationRef';
 import {useAppAlert} from 'src/ui/AppAlertModal';
 import {
@@ -84,6 +88,15 @@ export const NfcIntegration = () => {
 			if (!tagId) {
 				return false;
 			}
+
+			// An NFC scan can cold-start (or re-activate) the app before
+			// redux-persist has rehydrated the persisted state. Wait for
+			// rehydration so the tag is recognized and the active/paused
+			// timesheet state is correct when the thunk decides whether to
+			// stop the running timesheet or start a new one (e.g. starting a
+			// new timesheet with the tag's config after the notification was
+			// paused).
+			await waitForStoreRehydration();
 
 			const request = technologyAlreadyRequested
 				? {id: tagId, technologyAlreadyRequested: true as const}
