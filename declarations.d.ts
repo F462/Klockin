@@ -19,5 +19,19 @@ declare namespace NodeJS {
 		 * `babel-plugin-inline-ads-flag` (see `src/features/ads/config/adsConfig.ts`).
 		 */
 		ADS_ENABLED: boolean;
+
+		/**
+		 * AdMob banner ad unit ID (Android). Inlined as a string literal at
+		 * bundle time by `babel-plugin-inline-ads-flag`; provided by the store
+		 * build (Jenkins). Unset → falls back to Google's public test ID.
+		 */
+		ADMOB_BANNER_AD_UNIT_ID_ANDROID?: string;
+
+		/**
+		 * AdMob banner ad unit ID (iOS). Inlined as a string literal at bundle
+		 * time by `babel-plugin-inline-ads-flag`; provided by the store build
+		 * (Jenkins). Unset → falls back to Google's public test ID.
+		 */
+		ADMOB_BANNER_AD_UNIT_ID_IOS?: string;
 	}
 }

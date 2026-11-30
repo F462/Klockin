@@ -16,14 +16,30 @@ import {Platform} from 'react-native';
 export const ADS_ENABLED: boolean = process.env.ADS_ENABLED;
 
 /**
+ * Google's official public **test** banner ad unit IDs. These are safe to
+ * commit and are used whenever no production IDs are injected (local
+ * development, and the ad-free F-Droid build where ads are disabled entirely).
+ */
+const TEST_BANNER_AD_UNIT_ID: string | undefined = Platform.select<string>({
+	android: 'ca-app-pub-3940256099942544/6300978111',
+	ios: 'ca-app-pub-3940256099942544/2934735716',
+});
+
+/**
  * Banner ad unit ID for the in-app banner slots.
  *
- * ⚠️ These are Google's official **test** ad unit IDs. Before enabling ads for
- * real users, replace them with production ad unit IDs from the AdMob console
- * (publishing test ads in a released app violates Google's AdMob policy).
+ * Production IDs are **not** committed to this repository. The store build
+ * (Jenkins) exports `ADMOB_BANNER_AD_UNIT_ID_ANDROID` /
+ * `ADMOB_BANNER_AD_UNIT_ID_IOS`, which `babel-plugin-inline-ads-flag` inlines
+ * as string literals at bundle time. When they are unset, this falls back to
+ * the public test IDs above — note that shipping test ads in a released app
+ * violates Google's AdMob policy, so the store build must always provide the
+ * production IDs.
  */
 export const BANNER_AD_UNIT_ID: string =
 	Platform.select<string>({
-		android: 'ca-app-pub-3940256099942544/6300978111',
-		ios: 'ca-app-pub-3940256099942544/2934735716',
-	}) ?? '';
+		android: process.env.ADMOB_BANNER_AD_UNIT_ID_ANDROID,
+		ios: process.env.ADMOB_BANNER_AD_UNIT_ID_IOS,
+	}) ??
+	TEST_BANNER_AD_UNIT_ID ??
+	'';

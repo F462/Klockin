@@ -1,12 +1,15 @@
 'use strict';
 
 /**
- * Babel plugin that inlines build-time flags into the JS bundle.
+ * Babel plugin that inlines build-time values into the JS bundle.
  *
- * `process.env.ADS_ENABLED` is replaced with a `true`/`false` literal based on
- * the `ADS_ENABLED` environment variable at bundle time (default: `true`).
+ * - `process.env.ADS_ENABLED` is replaced with a `true`/`false` literal based
+ *   on the `ADS_ENABLED` environment variable (default: `true`).
+ * - The AdMob banner ad unit IDs (`process.env.ADMOB_BANNER_AD_UNIT_ID_ANDROID`
+ *   / `..._IOS`) are replaced with the value of the respective environment
+ *   variable, or `undefined` when it is unset.
  *
- * This makes the flag a compile-time constant, so all ad-related code paths
+ * This makes these values compile-time constants, so all ad-related code paths
  * become dead code that the minifier can remove. Ad-free builds (e.g. the
  * F-Droid build) export `ADS_ENABLED=false` before bundling:
  *   - this plugin inlines `false` into the app code, and
@@ -14,7 +17,21 @@
  *     no-op stub, so no ad code ends up in the bundle at all, and
  *   - `android/settings.gradle` excludes the AdMob library from native
  *     autolinking, so no closed-source binaries end up in the APK.
+ *
+ * The ad unit IDs are provided as build-time environment variables (e.g. from
+ * Jenkins credentials) instead of being committed to the repository; when they
+ * are unset, callers fall back to Google's public test IDs (see
+ * `src/features/ads/config/adsConfig.ts`).
  */
+
+// Environment variables inlined as **string** literals (or `undefined` when
+// unset). Keep in sync with the usage in
+// `src/features/ads/config/adsConfig.ts`.
+const STRING_ENV_VARS = new Set([
+	'ADMOB_BANNER_AD_UNIT_ID_ANDROID',
+	'ADMOB_BANNER_AD_UNIT_ID_IOS',
+]);
+
 module.exports = function ({types: t}) {
 	// A flag is only "disabled" when it is explicitly set to a falsy value.
 	// An unset flag (undefined) means *enabled*: ads ship by default and are
@@ -23,7 +40,7 @@ module.exports = function ({types: t}) {
 	const isDisabled = (value) =>
 		value === 'false' || value === '0' || value === '';
 
-	const inlineValue = (flagName) => !isDisabled(process.env[flagName]);
+	const inlineBoolean = (flagName) => !isDisabled(process.env[flagName]);
 
 	const isProjectFile = (state) => {
 		// Only transform application code (never node_modules).
@@ -39,7 +56,7 @@ module.exports = function ({types: t}) {
 				}
 				const {node} = path;
 
-				// Match `process.env.ADS_ENABLED` (non-computed only).
+				// Match `process.env.NAME` (non-computed only).
 				if (
 					node.computed ||
 					!t.isIdentifier(node.property) ||
@@ -52,11 +69,20 @@ module.exports = function ({types: t}) {
 				}
 
 				const flagName = node.property.name;
-				if (flagName !== 'ADS_ENABLED') {
+
+				if (flagName === 'ADS_ENABLED') {
+					path.replaceWith(t.booleanLiteral(inlineBoolean(flagName)));
 					return;
 				}
 
-				path.replaceWith(t.booleanLiteral(inlineValue(flagName)));
+				if (STRING_ENV_VARS.has(flagName)) {
+					const value = process.env[flagName];
+					path.replaceWith(
+						value === undefined || value === ''
+							? t.identifier('undefined')
+							: t.stringLiteral(value),
+					);
+				}
 			},
 		},
 	};
