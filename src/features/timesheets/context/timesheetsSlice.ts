@@ -40,6 +40,22 @@ const timesheetsSlice = createSlice({
 			{payload: timesheetId}: PayloadAction<string>,
 		) => {
 			delete state.timesheets[timesheetId];
+
+			// Keep the id table a bijection between local and remote ids.
+			// Removing the deleted timesheet's row prevents dangling
+			// "known to server" mappings that would otherwise be reused by
+			// fetchTimesheets. Any sibling local timesheet that pointed at
+			// the same (now-deleted) remote id is also dropped, since it no
+			// longer refers to a record that exists on the server.
+			const remoteId = state.timesheetIdTable[timesheetId];
+			delete state.timesheetIdTable[timesheetId];
+			if (remoteId !== undefined) {
+				for (const [localId, rid] of Object.entries(state.timesheetIdTable)) {
+					if (rid === remoteId) {
+						delete state.timesheetIdTable[localId];
+					}
+				}
+			}
 		},
 	},
 	extraReducers: (builder) => {

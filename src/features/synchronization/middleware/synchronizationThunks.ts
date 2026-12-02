@@ -31,7 +31,21 @@ export const deleteTimesheet = createAppAsyncThunk<
 					`Delete timesheet with ID ${timesheet.id} from server with remote ID ${remoteId}`,
 				);
 
-				await api.delete(`api/timesheets/${remoteId.toString()}`);
+				try {
+					await api.delete(`api/timesheets/${remoteId.toString()}`);
+				} catch (deleteError: any) {
+					// A 404 means the remote record is already gone (e.g. it
+					// shared a remote id with another local timesheet that was
+					// deleted first, or was removed server-side). Treat that as
+					// success so the local timesheet can still be removed;
+					// rethrow any other failure.
+					if (deleteError?.status !== 404) {
+						throw deleteError;
+					}
+					console.info(
+						`Remote timesheet ${remoteId} already deleted, removing local timesheet ${timesheet.id}`,
+					);
+				}
 			}
 
 			dispatch(timesheetDeleted(timesheet.id));
