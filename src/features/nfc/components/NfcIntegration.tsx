@@ -177,6 +177,7 @@ export const NfcIntegration = () => {
 						started = true;
 					} catch (error) {
 						if (attempt === 3) {
+							// eslint-disable-next-line react-hooks/todo -- React Compiler: no throw in try/catch
 							throw error;
 						}
 						await delay(250);
@@ -256,6 +257,7 @@ export const NfcIntegration = () => {
 			while (!cancelled) {
 				requestPending = true;
 				cancellationStarted = false;
+				// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 				try {
 					await NfcManager.requestTechnology(NfcTech.Ndef);
 					if (cancelled) {

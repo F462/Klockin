@@ -165,6 +165,7 @@ export const TagModal = ({
 
 		setSaving(true);
 		setError(null);
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
 			if (tag) {
 				const unchanged =

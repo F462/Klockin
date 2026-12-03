@@ -346,6 +346,7 @@ export const UserModal = ({user, visible, onHideModal}: UserModalProps) => {
 		setSaving(true);
 		setSaveError(null);
 		const roleList = selectedRoles.map((role) => role.name);
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
 			if (user) {
 				const resultAction = await dispatch(

@@ -136,6 +136,7 @@ export const QrScanner = ({onCredentialsScanned, onClose}: QrScannerProps) => {
 		pixelFormat: 'yuv',
 		onFrame: (frame) => {
 			'worklet';
+			// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/finally support yet
 			try {
 				const barcodes = scanner.scanCodes(frame);
 				if (barcodes.length > 0) {

@@ -135,6 +135,20 @@ export default defineConfig([
 				},
 			],
 
+			// React Compiler — "Rules of React" (from eslint-plugin-react-hooks
+			// `recommended-latest`). These flag components/hooks the compiler
+			// must skip, so the team can see where memoization isn't applied.
+			// Set to `warn` so they inform without breaking the lint gate;
+			// promote to `error` once the codebase is clean.
+			'react-hooks/purity': 'warn',
+			'react-hooks/set-state-in-render': 'warn',
+			'react-hooks/static-components': 'warn',
+			'react-hooks/incompatible-library': 'warn',
+			'react-hooks/unsupported-syntax': 'warn',
+			'react-hooks/gating': 'warn',
+			'react-hooks/invariant': 'warn',
+			'react-hooks/todo': 'warn',
+
 			'no-restricted-imports': [
 				'error',
 				{

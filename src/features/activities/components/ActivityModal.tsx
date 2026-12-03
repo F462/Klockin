@@ -227,6 +227,7 @@ export const ActivityModal = ({
 			budgetType: toApiBudgetType(budgetType),
 		};
 
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
 			if (activity) {
 				await dispatch(updateActivity({...activity, ...payload})).unwrap();

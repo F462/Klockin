@@ -111,6 +111,7 @@ export const TimesheetTagsEditor = ({
 
 		setSaving(true);
 		setSaveError(null);
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
 			const existingTag = managedTags.find(
 				(tag) =>

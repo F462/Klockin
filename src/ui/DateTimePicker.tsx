@@ -32,7 +32,10 @@ export const DateTimePicker = ({
 	initialValue,
 	onDateTimePick,
 }: DateTimePickerProps) => {
-	const [date, setDate] = useState<Date | undefined>(
+	// Lazy initializer: `Date.now()` is impure and must not run during every
+	// render (it would violate React Compiler purity rules and could shift the
+	// default value on re-renders). The function form defers it to mount only.
+	const [date, setDate] = useState<Date | undefined>(() =>
 		dayjs.unix(initialValue ?? Date.now() / 1000).toDate(),
 	);
 

@@ -210,6 +210,7 @@ export const TeamModal = ({
 		setSaving(true);
 		setSaveError(null);
 		const leadId = teamLeadId ?? memberIds[0];
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/finally support yet
 		try {
 			if (team) {
 				const resultAction = await dispatch(
