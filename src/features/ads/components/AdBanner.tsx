@@ -6,7 +6,8 @@ import {
 	MobileAds,
 } from 'react-native-google-mobile-ads';
 
-import {ADS_ENABLED, BANNER_AD_UNIT_ID} from '../config/adsConfig';
+import {BANNER_AD_UNIT_ID} from '../config/adsConfig';
+import {useAdsVisible} from '../hooks/useAdsVisible';
 
 // The AdMob SDK exposes a factory function named `MobileAds` (the leading
 // capital is part of the public API). Alias it to a lower-case name so the
@@ -22,19 +23,22 @@ const styles = StyleSheet.create({
 /**
  * In-app banner ad slot (Google Mobile Ads / AdMob).
  *
- * Renders nothing when `ADS_ENABLED` is `false` (ad-free builds such as the
- * F-Droid build, where `babel-plugin-inline-ads-flag` inlines `false` and
- * `metro.config.js` replaces the AdMob package with a no-op stub).
+ * Renders nothing when ads are not visible, per {@link useAdsVisible}:
+ *  - ad-free builds (`ADS_ENABLED=false`, e.g. F-Droid) — `babel-plugin-inline-ads-flag`
+ *    inlines `false` and `metro.config.js` swaps the AdMob package for a no-op stub, or
+ *  - the user has unlocked **premium** (a one-time in-app purchase) — the
+ *    `premium` slice reports the entitlement, so no ads are rendered.
  *
  * Note: EEA/UK users require a TFCD consent flow (see
  * `AdsConsent` in `react-native-google-mobile-ads`) before serving
  * personalized ads. Wire that up before switching to production ad unit IDs.
  */
 export const AdBanner = () => {
+	const adsVisible = useAdsVisible();
 	const [initialized, setInitialized] = useState(false);
 
 	useEffect(() => {
-		if (!ADS_ENABLED) {
+		if (!adsVisible) {
 			return;
 		}
 		mobileAds()
@@ -43,9 +47,9 @@ export const AdBanner = () => {
 			.catch((error) => {
 				console.warn('Could not initialize Google Mobile Ads:', error);
 			});
-	}, []);
+	}, [adsVisible]);
 
-	if (!ADS_ENABLED || !initialized) {
+	if (!adsVisible || !initialized) {
 		return null;
 	}
 

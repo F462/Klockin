@@ -32,6 +32,7 @@ import {networkReducer} from 'src/features/network/context/networkSlice';
 import {nfcReducer} from 'src/features/nfc/context/nfcSlice';
 import {onboardingReducer} from 'src/features/onboarding/context/onboardingSlice';
 import {overviewReducer} from 'src/features/overview/context/overviewSlice';
+import {premiumReducer} from 'src/features/premium/context/premiumSlice';
 import {projectsReducer} from 'src/features/projects/context/projectsSlice';
 import {rolesReducer} from 'src/features/roles/context/rolesSlice';
 import {settingsReducer} from 'src/features/settings/context/settingsSlice';
@@ -78,6 +79,7 @@ const appReducer = combineReducers({
 	nfc: nfcReducer,
 	onboarding: onboardingReducer,
 	overview: overviewReducer,
+	premium: premiumReducer,
 	projects: projectsReducer,
 	roles: rolesReducer,
 	settings: settingsReducer,

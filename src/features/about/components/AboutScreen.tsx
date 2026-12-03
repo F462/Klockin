@@ -9,6 +9,7 @@ import {selectIsUserLoggedIn} from 'src/features/account/context/accountSelector
 import {api} from 'src/features/account/utils/ApiClient';
 import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
 import {exportLogs} from 'src/features/logging/middleware/loggingThunks';
+import {PremiumCard} from 'src/features/premium/components/PremiumCard';
 import {getAppName, getReadableVersion} from 'src/features/utils/appInfo';
 import {BaseScreen} from 'src/ui/BaseScreen';
 
@@ -84,6 +85,7 @@ export const AboutScreen = () => {
 						<ServerVersionDisplay />
 					</View>
 					<ExportLogsButton />
+					<PremiumCard />
 					<View style={[styles.paragraph, styles.licenseContainer]}>
 						<Text variant="titleMedium">{t('license')}</Text>
 						<LicenseText />

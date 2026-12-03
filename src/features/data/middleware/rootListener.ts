@@ -3,6 +3,7 @@ import {startActivityListeners} from 'src/features/activities/middleware/activit
 import {startCustomerListeners} from 'src/features/customers/middleware/customersListener';
 import {startNetworkListeners} from 'src/features/network/middleware/networkListeners';
 import {startOverviewListeners} from 'src/features/overview/middleware/overviewListener';
+import {startPremiumListeners} from 'src/features/premium/middleware/premiumListener';
 import {startProjectListeners} from 'src/features/projects/middleware/projectsListener';
 import {startRolesListener} from 'src/features/roles/middleware/rolesListener';
 import {startSettingsListeners} from 'src/features/settings/middleware/settingsListener';
@@ -18,6 +19,7 @@ export const startRootListener = (startListening: AppStartListening) => {
 	startCustomerListeners(startListening);
 	startNetworkListeners(startListening);
 	startOverviewListeners(startListening);
+	startPremiumListeners(startListening);
 	startProjectListeners(startListening);
 	startRolesListener(startListening);
 	startSettingsListeners(startListening);

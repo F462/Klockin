@@ -16,6 +16,58 @@ Klockin ships **no** proprietary native SDKs:
 If you add a new native dependency, verify it is free software and pulls no
 `com.google.*` (non-FDroid) artifacts before it can ship on F-Droid.
 
+## Build variants (F-Droid vs. Play Store)
+
+Klockin ships in two variants selected at **bundle** time by the `ADS_ENABLED`
+environment variable (default: enabled). Keep all three build-time gates in
+sync — they all read the same variable and treat it as *disabled* only when it
+is explicitly falsy (`false` / `0` / empty):
+
+| Gate | File | Effect when `ADS_ENABLED=false` |
+| ---- | ---- | ------------------------------- |
+| JS constants | `babel-plugin-inline-ads-flag.js` | inlines `ADS_ENABLED` to `false` and the ad unit IDs to `undefined` |
+| JS bundle | `metro.config.js` | resolves `react-native-google-mobile-ads` + `react-native-iap` to local no-op stubs |
+| Native linking | `android/settings.gradle` | strips both libraries from Gradle autolinking |
+
+Result:
+
+- **F-Droid / ad-free build** (`ADS_ENABLED=false`) — no ad or billing code in
+  the JS bundle and no closed-source binaries in the APK. The premium
+  "remove ads" feature is hidden (the `premium` slice reports
+  `available: false`).
+- **Play Store / App Store build** (`ADS_ENABLED` enabled) — AdMob banner ads
+  render, and a one-time "remove ads" in-app purchase (the **premium**
+  entitlement) is offered on the About screen. Unlocking premium hides all ads.
+
+### Play Console product (ads build only)
+
+The premium unlock is a **non-consumable in-app product**, not a subscription.
+Create it in the [Play Console](https://play.google.com/console) (and in App
+Store Connect for iOS) with exactly this product ID before shipping the ads
+build:
+
+```
+klockin_premium
+```
+
+It is defined once in `PREMIUM_PRODUCT_ID` (`src/features/premium/types.ts`)
+and used by both the restore and purchase paths
+(`src/features/premium/billing/reactNativeIapBillingProvider.ts`). A
+mismatched ID means the purchase will never be recognized, so keep the Console
+product ID and this constant in lockstep.
+
+Production AdMob IDs are injected at build time and never committed:
+
+- **Application IDs** (native manifest) — `yarn inject:ads` sets
+  `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` into `app.json`
+  (see `scripts/inject-admob-ids.js`).
+- **Banner ad unit IDs** (JS) — `ADMOB_BANNER_AD_UNIT_ID_ANDROID` /
+  `..._IOS` are inlined as string literals at bundle time by
+  `babel-plugin-inline-ads-flag`. Without them the app falls back to Google's
+  public **test** IDs (see `src/features/ads/config/adsConfig.ts`); shipping
+  test ads in a released build violates AdMob policy, so the store build must
+  always provide the production IDs.
+
 ## Gradle build setup
 
 ### Detox is gated behind `-PenableDetox`

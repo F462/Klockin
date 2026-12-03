@@ -111,7 +111,31 @@ yarn start
 
 ## Releasing / distribution
 
-Klockin targets the [F-Droid](https://f-droid.org/) repository and ships **no proprietary native SDKs** (FOSS-only native dependencies). See [`docs/RELEASE.md`](docs/RELEASE.md) for the build setup (Detox gating, release signing, versioning), the Fastlane / F-Droid metadata, and the release checklist.
+Klockin is distributed through two channels, each with a distinct build:
+
+| Channel | Ads | Premium unlock | Native SDKs |
+| ------- | --- | -------------- | ----------- |
+| **F-Droid** | none | none | FOSS only |
+| **Google Play / App Store** | AdMob banner ads | one-time "Remove ads" IAP | AdMob + Play Billing |
+
+The build is selected at bundle time via the `ADS_ENABLED` environment variable (default `true`):
+
+- **Ads build** (Play Store / App Store) — `ADS_ENABLED` unset or `true`. The AdMob and Play Billing packages are bundled, and the premium "remove ads" in-app purchase is available on the About screen.
+- **Ad-free build** (F-Droid) — `ADS_ENABLED=false`. `babel-plugin-inline-ads-flag` inlines `false`, `metro.config.js` swaps the proprietary packages for local no-op stubs, and `android/settings.gradle` strips them from Gradle autolinking. No Google closed-source binaries end up in the APK.
+
+### Play Console setup (ads build only)
+
+Before shipping the ads build to Google Play, create a **non-consumable in-app product** in the [Play Console](https://play.google.com/console) with exactly this product ID:
+
+```
+klockin_premium
+```
+
+(see `PREMIUM_PRODUCT_ID` in `src/features/premium/types.ts`). Use a one-time price — it is not a subscription. The same ID must be created in App Store Connect for the iOS build.
+
+Production AdMob application IDs are injected at native build time via `yarn inject:ads` (see `scripts/inject-admob-ids.js`); banner ad unit IDs are inlined at JS bundle time from `ADMOB_BANNER_AD_UNIT_ID_ANDROID` / `..._IOS` environment variables. None of these IDs are committed to the repository.
+
+See [`docs/RELEASE.md`](docs/RELEASE.md) for the full build setup (Detox gating, release signing, versioning), the Fastlane / F-Droid metadata, and the release checklist.
 
 The F-Droid metadata is currently a **draft** at [`fdroid/metadata/com.github.f462.klockin.yml`](fdroid/metadata/com.github.f462.klockin.yml) and must be validated before submission.
 

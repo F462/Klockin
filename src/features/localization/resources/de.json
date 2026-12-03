@@ -322,5 +322,15 @@
 	"activeTimesheetNotificationResume": "Fortsetzen",
 	"activeTimesheetNotificationStop": "Stoppen",
 	"notificationsTitle": "Benachrichtigungen",
-	"workedTime": "Gearbeitete Zeit"
+	"workedTime": "Gearbeitete Zeit",
+	"premium": {
+		"title": "Klockin Premium",
+		"description": "Entferne alle Werbung aus Klockin mit einem einmaligen Kauf. Danke für die Unterstützung der Entwicklung!",
+		"removeAds": "Werbung entfernen",
+		"removeAdsSuccess": "Werbung entfernt ✓",
+		"restore": "Käufe wiederherstellen",
+		"checking": "Prüfe deinen Kauf…",
+		"purchasing": "Wird verarbeitet…",
+		"errorRetry": "Etwas ist schiefgegangen. Versuche es erneut."
+	}
 }

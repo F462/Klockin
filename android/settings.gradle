@@ -12,7 +12,12 @@ plugins { id("com.facebook.react.settings") }
 // `babel-plugin-inline-ads-flag.js` and `metro.config.js`.
 def adsEnv = System.getenv('ADS_ENABLED')
 def adsEnabled = !(adsEnv == 'false' || adsEnv == '0' || adsEnv == '')
+// Proprietary Google packages stripped from autolinking in ad-free builds so
+// no closed-source binaries (AdMob SDK, Play Billing client) end up in the
+// APK. Keep in sync with `metro.config.js` (`adFreeStubs`) and
+// `babel-plugin-inline-ads-flag.js`.
 def adsLibraryName = 'react-native-google-mobile-ads'
+def iapLibraryName = 'react-native-iap'
 
 extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
     if (adsEnabled) {
@@ -53,6 +58,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
         }
         def autolinkingConfig = new groovy.json.JsonSlurper().parseText(output)
         autolinkingConfig.dependencies.remove(adsLibraryName)
+        autolinkingConfig.dependencies.remove(iapLibraryName)
         filteredConfigFile.text = new groovy.json.JsonOutput().toJson(autolinkingConfig)
 
         // Invalidate the plugin's lockfile cache (the "<lockfile>.sha" files in

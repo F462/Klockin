@@ -322,5 +322,15 @@
 	"activeTimesheetNotificationResume": "Resume",
 	"activeTimesheetNotificationStop": "Stop",
 	"notificationsTitle": "Notifications",
-	"workedTime": "Worked time"
+	"workedTime": "Worked time",
+	"premium": {
+		"title": "Klockin Premium",
+		"description": "Remove all ads from Klockin with a one-time purchase. Thank you for supporting the development!",
+		"removeAds": "Remove ads",
+		"removeAdsSuccess": "Ads removed ✓",
+		"restore": "Restore purchases",
+		"checking": "Checking your purchase…",
+		"purchasing": "Processing…",
+		"errorRetry": "Something went wrong. Try again."
+	}
 }

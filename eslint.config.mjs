@@ -81,6 +81,10 @@ export default defineConfig([
 			'@typescript-eslint/no-non-null-assertion': ['warn'],
 			'no-shadow': 'off',
 			'no-var': ['error'],
+			// `void` is the idiomatic way to satisfy the mandatory
+			// `@typescript-eslint/no-floating-promises` rule, so `no-void`
+			// conflicts with it and is intentionally disabled.
+			'no-void': 'off',
 			'@typescript-eslint/no-shadow': ['error'],
 			'no-use-before-define': 'off',
 			'@typescript-eslint/no-use-before-define': ['error'],

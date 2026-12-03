@@ -9880,6 +9880,7 @@ __metadata:
     react-native-gesture-handler: "npm:^3.5.1"
     react-native-get-random-values: "npm:^2.1.0"
     react-native-google-mobile-ads: "npm:^17.4.0"
+    react-native-iap: "npm:^17.6.2"
     react-native-localize: "npm:^3.8.0"
     react-native-modalfy: "npm:^3.7.4"
     react-native-nfc-manager: "npm:^4.3.0"
@@ -11748,6 +11749,24 @@ __metadata:
     expo:
       optional: true
   checksum: 10c0/fe159f786cd47de72a439214c8c16a6887366f26df08189b77f52100d579d705436dee6dbd13101faa873696fab12b4a38aa8b58067781d5f8d98dd2899f8900
+  languageName: node
+  linkType: hard
+
+"react-native-iap@npm:^17.6.2":
+  version: 17.6.2
+  resolution: "react-native-iap@npm:17.6.2"
+  peerDependencies:
+    "@amazon-devices/keplerscript-appstore-iap-lib": ~2.13.0
+    "@amazon-devices/package-manager-lib": ~1.0.1767254401
+    react: "*"
+    react-native: "*"
+    react-native-nitro-modules: ">=0.36.5"
+  peerDependenciesMeta:
+    "@amazon-devices/keplerscript-appstore-iap-lib":
+      optional: true
+    "@amazon-devices/package-manager-lib":
+      optional: true
+  checksum: 10c0/19c9761c13d6379e69266a76f990229674e7f84bdf24ee83e701adc6cb7e796db17150089f7dff8a4d1b98e3e6e7a609177203e22c3e2ee045f5c156a3e7aa9e
   languageName: node
   linkType: hard
 
