@@ -16,7 +16,6 @@ dayjs.extend(duration);
 dayjs.extend(customParseFormat);
 
 import 'src/features/logging/utils/initialization';
-import 'src/features/debugging/utils/whyDidYouRender';
 
 AppRegistry.registerComponent(appName, () => App);
 AppRegistry.registerHeadlessTask('KlockinWidgetAction', () => runWidgetAction);

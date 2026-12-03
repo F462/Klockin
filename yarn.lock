@@ -4966,17 +4966,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@welldone-software/why-did-you-render@npm:^10.0.1":
-  version: 10.0.1
-  resolution: "@welldone-software/why-did-you-render@npm:10.0.1"
-  dependencies:
-    lodash: "npm:^4"
-  peerDependencies:
-    react: ^19
-  checksum: 10c0/30080a8f471d7fb29f0b82ccbf5894e760df0bf6169b716deb2b26723dfa72f6635db9326cf8abaa392391a8fab3baa4972057153eb548778440b233a66d5253
-  languageName: node
-  linkType: hard
-
 "@wix-pilot/core@npm:^3.4.2":
   version: 3.4.2
   resolution: "@wix-pilot/core@npm:3.4.2"
@@ -9862,7 +9851,6 @@ __metadata:
     "@types/lodash": "npm:^4.17.28"
     "@types/react": "npm:^19.3.3"
     "@types/react-test-renderer": "npm:^19.3.1"
-    "@welldone-software/why-did-you-render": "npm:^10.0.1"
     babel-jest: "npm:30.5.2"
     babel-plugin-react-compiler: "npm:^1.0.0"
     concurrently: "npm:^10.1.0"
@@ -10018,7 +10006,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:^4, lodash@npm:^4.17.11, lodash@npm:^4.17.21, lodash@npm:^4.18.1":
+"lodash@npm:^4.17.11, lodash@npm:^4.17.21, lodash@npm:^4.18.1":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: 10c0/757228fc68805c59789e82185135cf85f05d0b2d3d54631d680ca79ec21944ec8314d4533639a14b8bcfbd97a517e78960933041a5af17ecb693ec6eecb99a27

@@ -34,7 +34,6 @@
 		"@reduxjs/toolkit": "^2.16.0",
 		"@sbaiahmed1/react-native-biometrics": "^0.17.1",
 		"@shopify/flash-list": "^2.3.3",
-		"@welldone-software/why-did-you-render": "^10.0.1",
 		"dayjs": "^1.11.23",
 		"deepmerge": "^4.3.1",
 		"http-status-codes": "^2.3.0",
