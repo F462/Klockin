@@ -166,6 +166,7 @@ export const DefaultDrawerContent = ({
 
 	return (
 		<View style={[styles.container, dynamicStyles.container]}>
+			<DrawerItemComponent {...itemProps} routeName="ActiveTimesheet" />
 			<DrawerItemComponent {...itemProps} routeName="Account" />
 			<ScrollView>
 				<DrawerItemComponent {...itemProps} routeName="Overview" />
@@ -175,7 +176,7 @@ export const DefaultDrawerContent = ({
 					icon="clock"
 					expanded={expandedSections.timeTracking}
 					onToggle={() => toggleSection('timeTracking')}
-					routeNames={['ActiveTimesheet', 'Timesheets']}
+					routeNames={['Timesheets']}
 					itemProps={itemProps}
 				/>
 				<AccordionSection
