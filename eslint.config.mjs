@@ -175,6 +175,15 @@ export default defineConfig([
 							importNames: ['createAsyncThunk'],
 							message: "Use 'createAppAsyncThunk' instead.",
 						},
+						// The React Compiler (babel-plugin-react-compiler) auto-memoizes
+						// components and hooks, so manual memoization is obsolete and
+						// must not be introduced.
+						{
+							name: 'react',
+							importNames: ['memo', 'useMemo', 'useCallback'],
+							message:
+								"Do not use manual memoization ('memo', 'useMemo', 'useCallback'); the React Compiler auto-memoizes components and hooks.",
+						},
 					],
 				},
 			],

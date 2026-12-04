@@ -1,4 +1,3 @@
-import {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useAppDispatch} from 'src/features/data/context/store';
@@ -19,9 +18,9 @@ export const TeamItemContextMenu = ({
 }) => {
 	const {t} = useTranslation();
 	const dispatch = useAppDispatch();
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(removeTeam(team.id)).catch(console.error);
-	}, [dispatch, team.id]);
+	};
 
 	return (
 		<EntityItemContextMenu

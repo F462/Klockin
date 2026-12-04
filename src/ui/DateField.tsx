@@ -1,7 +1,7 @@
 import RNDateTimePicker, {
 	DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import {useCallback, useMemo, useState} from 'react';
+import {useState} from 'react';
 import {StyleSheet} from 'react-native';
 import {Text, TextInput, useTheme} from 'react-native-paper';
 
@@ -47,20 +47,17 @@ export const DateField = ({
 	const theme = useTheme();
 	const [show, setShow] = useState(false);
 
-	const pickerDate = useMemo(() => fromDateStr(value) ?? new Date(), [value]);
+	const pickerDate = fromDateStr(value) ?? new Date();
 
-	const onChange = useCallback(
-		(event: DateTimePickerEvent, selectedDate?: Date) => {
-			setShow(false);
+	const onChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+		setShow(false);
 
-			if (event.type !== 'set' || selectedDate === undefined) {
-				return;
-			}
+		if (event.type !== 'set' || selectedDate === undefined) {
+			return;
+		}
 
-			onValueChange(toDateStr(selectedDate));
-		},
-		[onValueChange],
-	);
+		onValueChange(toDateStr(selectedDate));
+	};
 
 	const hasValue = value !== null && value !== undefined;
 

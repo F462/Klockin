@@ -1,5 +1,3 @@
-import {useCallback} from 'react';
-
 import {useAppSelector} from 'src/features/data/context/store';
 import {Capability} from 'src/features/roles/permissions';
 import {selectCapabilities} from '../context/accountSelectors';
@@ -19,8 +17,5 @@ import {selectCapabilities} from '../context/accountSelectors';
 export const useCan = (): ((capability: Capability) => boolean) => {
 	const capabilities = useAppSelector(selectCapabilities);
 
-	return useCallback(
-		(capability: Capability) => capabilities.has(capability),
-		[capabilities],
-	);
+	return (capability: Capability) => capabilities.has(capability);
 };

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {FAB, Text} from 'react-native-paper';
@@ -31,8 +31,8 @@ const styles = StyleSheet.create({
 const TagItem = ({tag}: {tag: Tag}) => {
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
 	const [editModalVisible, setEditModalVisible] = useState(false);
-	const hideContextMenu = useCallback(() => setContextMenuVisible(false), []);
-	const showEditModal = useCallback(() => setEditModalVisible(true), []);
+	const hideContextMenu = () => setContextMenuVisible(false);
+	const showEditModal = () => setEditModalVisible(true);
 
 	return (
 		<>
@@ -73,11 +73,11 @@ export const TagsScreen = () => {
 	const tags = useAppSelector(selectTagList);
 	const [addModalVisible, setAddModalVisible] = useState(false);
 
-	const onRefresh = useCallback(() => dispatch(fetchTags()), [dispatch]);
+	const onRefresh = () => dispatch(fetchTags());
 
 	useEffect(() => {
-		onRefresh().catch(console.error);
-	}, [onRefresh]);
+		dispatch(fetchTags()).catch(console.error);
+	}, [dispatch]);
 
 	return (
 		<BaseScreen>

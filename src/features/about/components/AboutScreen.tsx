@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
@@ -60,9 +60,9 @@ const ExportLogsButton = () => {
 	const {t} = useTranslation();
 	const dispatch = useAppDispatch();
 
-	const onPress = useCallback(() => {
+	const onPress = () => {
 		dispatch(exportLogs()).catch(console.error);
-	}, [dispatch]);
+	};
 
 	return <Button onPress={onPress}>{t('exportLogs')}</Button>;
 };

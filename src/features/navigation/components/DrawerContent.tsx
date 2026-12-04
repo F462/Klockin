@@ -2,7 +2,7 @@ import {
 	DrawerContentComponentProps,
 	DrawerItem,
 } from '@react-navigation/drawer';
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {List, useTheme} from 'react-native-paper';
@@ -127,43 +127,32 @@ export const DefaultDrawerContent = ({
 		app: true,
 	});
 
-	const toggleSection = useCallback(
-		(section: keyof typeof expandedSections) => {
-			setExpandedSections((current) => ({
-				...current,
-				[section]: !current[section],
-			}));
-		},
-		[],
-	);
+	const toggleSection = (section: keyof typeof expandedSections) => {
+		setExpandedSections((current) => ({
+			...current,
+			[section]: !current[section],
+		}));
+	};
 
-	const itemProps = useMemo(
-		() => ({
-			routes: state.routes,
-			index: state.index,
-			descriptors,
-			navigation,
-		}),
-		[descriptors, navigation, state.index, state.routes],
-	);
+	const itemProps = {
+		routes: state.routes,
+		index: state.index,
+		descriptors,
+		navigation,
+	};
 
 	// When the app is connected to a server, the user's role decides which of
 	// the administration / system entries are available. In local mode every
 	// route is allowed.
 	const can = useCan();
-	const allowedAdministrationRoutes = useMemo(
-		() =>
-			['Customers', 'Projects', 'Activities', 'Tags'].filter((routeName) =>
-				can(ROUTE_CAPABILITIES[routeName]),
-			),
-		[can],
-	);
-	const allowedSystemRoutes = useMemo(
-		() =>
-			['Users', 'Roles'].filter((routeName) =>
-				can(ROUTE_CAPABILITIES[routeName]),
-			),
-		[can],
+	const allowedAdministrationRoutes = [
+		'Customers',
+		'Projects',
+		'Activities',
+		'Tags',
+	].filter((routeName) => can(ROUTE_CAPABILITIES[routeName]));
+	const allowedSystemRoutes = ['Users', 'Roles'].filter((routeName) =>
+		can(ROUTE_CAPABILITIES[routeName]),
 	);
 
 	const dynamicStyles = useStyle(

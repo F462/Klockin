@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useCan} from 'src/features/account/utils/useCan';
@@ -24,15 +24,15 @@ export const CustomerItemContextMenu = ({
 	const can = useCan();
 	const [editModalVisible, setEditModalVisible] = useState(false);
 
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(removeCustomer(customer.id)).catch(console.error);
-	}, [customer.id, dispatch]);
+	};
 
-	const onEditPressed = useCallback(() => {
+	const onEditPressed = () => {
 		setEditModalVisible(true);
-	}, []);
+	};
 
-	const onHideEditModal = useCallback(() => setEditModalVisible(false), []);
+	const onHideEditModal = () => setEditModalVisible(false);
 
 	return (
 		<>

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import {useCallback, useState} from 'react';
+import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {
@@ -91,17 +91,14 @@ const EditTimesheetForm = ({
 	const [selectedActivity, setSelectedActivity] = useState(timesheetActivity);
 	const [timesheetTags, setTimesheetTags] = useState(timesheet.tags ?? []);
 
-	const handleEndModeChange = useCallback(
-		(value: string) => {
-			setEndMode(value as EndMode);
-			if (value === 'fixed' && timesheetEnd == null) {
-				setTimesheetEnd(dayjs().unix());
-			}
-		},
-		[timesheetEnd],
-	);
+	const handleEndModeChange = (value: string) => {
+		setEndMode(value as EndMode);
+		if (value === 'fixed' && timesheetEnd == null) {
+			setTimesheetEnd(dayjs().unix());
+		}
+	};
 
-	const onSave = useCallback(() => {
+	const onSave = () => {
 		const resolvedEnd =
 			endMode === 'ongoing'
 				? null
@@ -117,17 +114,7 @@ const EditTimesheetForm = ({
 			}),
 		);
 		onHideModal();
-	}, [
-		dispatch,
-		endMode,
-		onHideModal,
-		selectedActivity?.id,
-		selectedProject?.id,
-		timesheet,
-		timesheetBegin,
-		timesheetEnd,
-		timesheetTags,
-	]);
+	};
 
 	return (
 		<>

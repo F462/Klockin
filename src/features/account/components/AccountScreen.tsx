@@ -1,5 +1,5 @@
 import path from 'path';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, StyleSheet, View} from 'react-native';
 import {Button, Portal, TextInput, useTheme} from 'react-native-paper';
@@ -76,28 +76,25 @@ export const AccountScreen = () => {
 
 	const canApiTokenBeCreated = !!serverUrl;
 
-	const onCreateApiToken = useCallback(() => {
+	const onCreateApiToken = () => {
 		Linking.openURL(
 			path.join(serverUrl, languageTag, 'profile/admin/api-token'),
 		).catch(console.error);
-	}, [languageTag, serverUrl]);
+	};
 
-	const handleCredentialsScanned = useCallback(
-		(credentials: QrCredentials) => {
-			setIsScannerVisible(false);
-			setServerUrl(credentials.serverUrl);
-			setApiToken(credentials.apiToken);
-			storeApiToken(credentials.apiToken)
-				.then(() => {
-					setIsDirty(false);
-					dispatch(loginUser({serverUrl: credentials.serverUrl})).catch(
-						console.error,
-					);
-				})
-				.catch(console.error);
-		},
-		[dispatch],
-	);
+	const handleCredentialsScanned = (credentials: QrCredentials) => {
+		setIsScannerVisible(false);
+		setServerUrl(credentials.serverUrl);
+		setApiToken(credentials.apiToken);
+		storeApiToken(credentials.apiToken)
+			.then(() => {
+				setIsDirty(false);
+				dispatch(loginUser({serverUrl: credentials.serverUrl})).catch(
+					console.error,
+				);
+			})
+			.catch(console.error);
+	};
 
 	const dynamicStyles = useStyle(
 		() => ({

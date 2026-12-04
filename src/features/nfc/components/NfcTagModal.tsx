@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {
@@ -81,7 +81,7 @@ export const NfcTagModal = ({tag, visible, onHideModal}: NfcTagModalProps) => {
 
 	const canSave = name.trim().length > 0;
 
-	const onSave = useCallback(() => {
+	const onSave = () => {
 		if (!canSave) {
 			return;
 		}
@@ -94,7 +94,7 @@ export const NfcTagModal = ({tag, visible, onHideModal}: NfcTagModalProps) => {
 			}),
 		);
 		onHideModal();
-	}, [activityId, canSave, dispatch, name, onHideModal, projectId, tag.id]);
+	};
 
 	const selectedProject =
 		projectId === undefined ? undefined : projects[projectId];

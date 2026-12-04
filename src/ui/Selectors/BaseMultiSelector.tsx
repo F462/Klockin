@@ -1,4 +1,3 @@
-import {useMemo} from 'react';
 import {useTheme} from 'react-native-paper';
 import {PaperSelect} from 'react-native-paper-select';
 
@@ -24,24 +23,15 @@ export function BaseMultiSelector<T extends BaseElement>({
 	onSelection,
 }: BaseMultiSelectorProps<T>) {
 	const theme = useTheme();
-	const elementList = useMemo(
-		() =>
-			Object.values(elements ?? {}).map((item) => ({
-				_id: item.id.toString(),
-				value: item.name,
-			})),
-		[elements],
-	);
+	const elementList = Object.values(elements ?? {}).map((item) => ({
+		_id: item.id.toString(),
+		value: item.name,
+	}));
 
-	const selectedArrayList = useMemo(
-		() =>
-			(selectedElements ?? []).map((item) => ({
-				_id: item.id.toString(),
-				value: item.name,
-			})),
-		[selectedElements],
-	);
-
+	const selectedArrayList = (selectedElements ?? []).map((item) => ({
+		_id: item.id.toString(),
+		value: item.name,
+	}));
 	const displayValue =
 		selectedElements.length > 0
 			? selectedElements.map((element) => element.name).join(', ')

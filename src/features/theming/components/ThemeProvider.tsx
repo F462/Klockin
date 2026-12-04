@@ -1,6 +1,6 @@
 import {DefaultTheme as NavigationDefaultTheme} from '@react-navigation/native';
 import deepmerge from 'deepmerge';
-import React, {useMemo} from 'react';
+import React from 'react';
 import {Appearance} from 'react-native';
 import {
 	adaptNavigationTheme,
@@ -128,7 +128,7 @@ export const ThemeProvider = ({children}: React.PropsWithChildren<{}>) => {
 	const appThemeSetting = useAppSelector(selectAppTheme);
 	const isDarkOledEnabled = useAppSelector(selectIsDarkOledEnabled);
 
-	const theme = useMemo(() => {
+	const theme = (() => {
 		let isDark: boolean;
 		switch (appThemeSetting) {
 			case AppTheme.DARK:
@@ -146,7 +146,7 @@ export const ThemeProvider = ({children}: React.PropsWithChildren<{}>) => {
 			return combinedLightTheme;
 		}
 		return isDarkOledEnabled ? combinedDarkOledTheme : combinedDarkTheme;
-	}, [appThemeSetting, isDarkOledEnabled]);
+	})();
 
 	return <PaperProvider theme={theme}>{children}</PaperProvider>;
 };

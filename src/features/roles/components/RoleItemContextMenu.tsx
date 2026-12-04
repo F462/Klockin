@@ -1,4 +1,3 @@
-import {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useCan} from 'src/features/account/utils/useCan';
@@ -19,9 +18,9 @@ export const RoleItemContextMenu = ({
 	const {t} = useTranslation();
 	const dispatch = useAppDispatch();
 	const can = useCan();
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(deleteRole(role.name)).catch(console.error);
-	}, [dispatch, role.name]);
+	};
 
 	return (
 		<EntityItemContextMenu

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
 	ActivityIndicator,
@@ -59,12 +59,12 @@ const RefreshView = ({children, style}: RefreshViewProps) => {
 	const dispatch = useAppDispatch();
 
 	const [refreshing, setRefreshing] = useState(false);
-	const onRefresh = useCallback(() => {
+	const onRefresh = () => {
 		setRefreshing(true);
 		dispatch(fetchTimesheets())
 			.then(() => setRefreshing(false))
 			.catch(console.warn);
-	}, [dispatch]);
+	};
 
 	return (
 		<ScrollView

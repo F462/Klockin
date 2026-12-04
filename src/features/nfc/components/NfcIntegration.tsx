@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Platform} from 'react-native';
 import NfcManager, {
@@ -80,71 +80,73 @@ export const NfcIntegration = () => {
 		}
 	}, [isSessionUnlocked, pendingRegistrationAlert, showAlert, t]);
 
-	const handleTag = useCallback(
-		async (
-			tagId: string | undefined,
-			technologyAlreadyRequested = false,
-		): Promise<boolean> => {
-			if (!tagId) {
-				return false;
-			}
+	const handleTag = async (
+		tagId: string | undefined,
+		technologyAlreadyRequested = false,
+	): Promise<boolean> => {
+		if (!tagId) {
+			return false;
+		}
 
-			// An NFC scan can cold-start (or re-activate) the app before
-			// redux-persist has rehydrated the persisted state. Wait for
-			// rehydration so the tag is recognized and the active/paused
-			// timesheet state is correct when the thunk decides whether to
-			// stop the running timesheet or start a new one (e.g. starting a
-			// new timesheet with the tag's config after the notification was
-			// paused).
-			await waitForStoreRehydration();
+		// An NFC scan can cold-start (or re-activate) the app before
+		// redux-persist has rehydrated the persisted state. Wait for
+		// rehydration so the tag is recognized and the active/paused
+		// timesheet state is correct when the thunk decides whether to
+		// stop the running timesheet or start a new one (e.g. starting a
+		// new timesheet with the tag's config after the notification was
+		// paused).
+		await waitForStoreRehydration();
 
-			const request = technologyAlreadyRequested
-				? {id: tagId, technologyAlreadyRequested: true as const}
-				: tagId;
-			const result = await dispatch(nfcTagDetected(request));
-			if (nfcTagDetected.fulfilled.match(result)) {
-				const payload = result.payload;
-				if (payload && payload.kind === 'registered') {
-					// The tag was added, but the NFC record could not be written
-					// to it; it will not open the app from the background.
-					if (!payload.programmed) {
-						showAlert(t('warning'), t('nfc.programFailed'), [
-							{
-								text: t('nfc.goToScreen'),
-								onPress: () => navigateToScreen('NfcTags'),
-							},
-						]);
-					} else {
-						setPendingRegistrationAlert(true);
-					}
-					return true;
-				} else if (payload && payload.kind === 'reprogrammed') {
-					showAlert(
-						payload.programmed ? t('nfc.programmedTitle') : t('warning'),
-						payload.programmed ? t('nfc.programmed') : t('nfc.programFailed'),
-					);
-					return true;
-				}
-				return false;
-			}
-			if (nfcTagDetected.rejected.match(result)) {
-				if (typeof result.payload === 'string') {
-					showAlert(t('warning'), t(result.payload), [
+		const request = technologyAlreadyRequested
+			? {id: tagId, technologyAlreadyRequested: true as const}
+			: tagId;
+		const result = await dispatch(nfcTagDetected(request));
+		if (nfcTagDetected.fulfilled.match(result)) {
+			const payload = result.payload;
+			if (payload && payload.kind === 'registered') {
+				// The tag was added, but the NFC record could not be written
+				// to it; it will not open the app from the background.
+				if (!payload.programmed) {
+					showAlert(t('warning'), t('nfc.programFailed'), [
 						{
 							text: t('nfc.goToScreen'),
 							onPress: () => navigateToScreen('NfcTags'),
 						},
 					]);
 				} else {
-					// A dependent thunk threw instead of rejecting with an i18n
-					// key; surface it in the logs rather than showing raw text.
-					console.warn('nfcTagDetected rejected unexpectedly', result.payload);
+					setPendingRegistrationAlert(true);
 				}
+				return true;
+			} else if (payload && payload.kind === 'reprogrammed') {
+				showAlert(
+					payload.programmed ? t('nfc.programmedTitle') : t('warning'),
+					payload.programmed ? t('nfc.programmed') : t('nfc.programFailed'),
+				);
+				return true;
 			}
 			return false;
-		},
-		[dispatch, showAlert, t],
-	);
+		}
+		if (nfcTagDetected.rejected.match(result)) {
+			if (typeof result.payload === 'string') {
+				showAlert(t('warning'), t(result.payload), [
+					{
+						text: t('nfc.goToScreen'),
+						onPress: () => navigateToScreen('NfcTags'),
+					},
+				]);
+			} else {
+				// A dependent thunk threw instead of rejecting with an i18n
+				// key; surface it in the logs rather than showing raw text.
+				console.warn('nfcTagDetected rejected unexpectedly', result.payload);
+			}
+		}
+		return false;
+	};
+
+	// Always call the latest `handleTag` without making the effects below
+	// depend on its (unstable) render-scoped identity.
+	const handleTagRef = useRef(handleTag);
+	handleTagRef.current = handleTag;
 
 	useEffect(() => {
 		let disposed = false;
@@ -159,7 +161,7 @@ export const NfcIntegration = () => {
 				consumedBackgroundTagId = evt.id;
 			}
 			if (!waitingForTagRef.current) {
-				handleTag(evt.id).catch(console.warn);
+				handleTagRef.current(evt.id).catch(console.warn);
 			}
 		};
 
@@ -232,7 +234,7 @@ export const NfcIntegration = () => {
 			NfcManager.setEventListener(NfcEvents.DiscoverBackgroundTag, null);
 			NfcManager.unregisterTagEvent().catch(console.warn);
 		};
-	}, [handleTag]);
+	}, []);
 
 	useEffect(() => {
 		if (!isNfcReady || !isWaitingForTag) {
@@ -264,7 +266,7 @@ export const NfcIntegration = () => {
 						return;
 					}
 					const tag = await NfcManager.getTag({readNdef: false});
-					if (tag?.id && (await handleTag(tag.id, true))) {
+					if (tag?.id && (await handleTagRef.current(tag.id, true))) {
 						return;
 					}
 				} catch (error) {
@@ -290,7 +292,7 @@ export const NfcIntegration = () => {
 			cancelled = true;
 			cancelRequest().catch(console.warn);
 		};
-	}, [dispatch, handleTag, isNfcReady, isScanning, isWaitingForTag]);
+	}, [dispatch, isNfcReady, isScanning, isWaitingForTag]);
 
 	return null;
 };

@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Icon, Text, TextInput, useTheme} from 'react-native-paper';
 import {PaperSelect} from 'react-native-paper-select';
@@ -50,7 +50,7 @@ export function BaseSelector<T extends BaseElement>({
 	renderLeadingElement,
 }: BaseSelectorProps<T>) {
 	const theme = useTheme();
-	const elementList = useMemo(() => {
+	const elementList = (() => {
 		const items = Object.values(elements ?? {}).map((item) => ({
 			_id: item.id.toString(),
 			value: item.name,
@@ -58,16 +58,14 @@ export function BaseSelector<T extends BaseElement>({
 		return emptyOptionLabel
 			? [{_id: '', value: emptyOptionLabel}, ...items]
 			: items;
-	}, [elements, emptyOptionLabel]);
+	})();
 
-	const selectedArrayList = useMemo(() => {
-		return [
-			{
-				_id: selectedElement?.id.toString() ?? '',
-				value: selectedElement?.name ?? emptyOptionLabel ?? '',
-			},
-		];
-	}, [emptyOptionLabel, selectedElement?.id, selectedElement?.name]);
+	const selectedArrayList = [
+		{
+			_id: selectedElement?.id.toString() ?? '',
+			value: selectedElement?.name ?? emptyOptionLabel ?? '',
+		},
+	];
 
 	const selectedForDisplay = selectedElement ?? elements[0];
 

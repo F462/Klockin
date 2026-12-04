@@ -1,5 +1,5 @@
 import {RouteProp, useRoute} from '@react-navigation/native';
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {FAB} from 'react-native-paper';
@@ -40,11 +40,11 @@ const ActivityItem = ({
 	const isUserLoggedIn = useAppSelector(selectIsUserLoggedIn);
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
 
-	const onSelectActivity = useCallback(() => {
+	const onSelectActivity = () => {
 		dispatch(activitySelected(activity.id));
-	}, [dispatch, activity.id]);
-	const onOpenContextMenu = useCallback(() => setContextMenuVisible(true), []);
-	const onHideContextMenu = useCallback(() => setContextMenuVisible(false), []);
+	};
+	const onOpenContextMenu = () => setContextMenuVisible(true);
+	const onHideContextMenu = () => setContextMenuVisible(false);
 
 	return (
 		<EntityListItem
@@ -68,7 +68,7 @@ const ActivityList = () => {
 	const dispatch = useAppDispatch();
 	const activityList = useAppSelector(selectActivityList);
 	const selectedActivityId = useAppSelector(selectSelectedActivityId);
-	const onRefresh = useCallback(() => dispatch(fetchActivities()), [dispatch]);
+	const onRefresh = () => dispatch(fetchActivities());
 
 	return (
 		<DividedList
@@ -93,8 +93,8 @@ export const ActivitiesScreen = () => {
 		route.params?.openCreateModal ?? false,
 	);
 
-	const onShowAddModal = useCallback(() => setAddModalVisible(true), []);
-	const onHideAddModal = useCallback(() => setAddModalVisible(false), []);
+	const onShowAddModal = () => setAddModalVisible(true);
+	const onHideAddModal = () => setAddModalVisible(false);
 
 	return (
 		<BaseScreen>

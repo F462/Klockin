@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {
@@ -131,10 +131,7 @@ const styles = StyleSheet.create({
 });
 
 const useDisplayedDatetime = (timestamp: string | null | undefined) =>
-	useMemo(
-		() => (timestamp != null ? dayjs(timestamp).format('L LT') : undefined),
-		[timestamp],
-	);
+	timestamp != null ? dayjs(timestamp).format('L LT') : undefined;
 
 const SynchronizationStateIcon = ({
 	synchronizationState,
@@ -221,7 +218,7 @@ const StaticTimesheetDurationDisplay = ({
 	timesheet,
 	scale,
 }: TimesheetItemProps) => {
-	const displayedDuration = useMemo(() => {
+	const displayedDuration = (() => {
 		let duration: number;
 
 		if (timesheet.duration) {
@@ -233,7 +230,7 @@ const StaticTimesheetDurationDisplay = ({
 		}
 
 		return dayjs.duration(duration).format('HH:mm');
-	}, [timesheet.begin, timesheet.duration, timesheet.end]);
+	})();
 
 	return (
 		<TimesheetDurationText
@@ -256,10 +253,9 @@ const LiveTimesheetDurationDisplay = ({
 }: TimesheetItemProps) => {
 	const now = useTime(20_000);
 
-	const displayedDuration = useMemo(
-		() => dayjs.duration(now.diff(dayjs(timesheet.begin))).format('HH:mm'),
-		[now, timesheet.begin],
-	);
+	const displayedDuration = dayjs
+		.duration(now.diff(dayjs(timesheet.begin)))
+		.format('HH:mm');
 
 	return (
 		<TimesheetDurationText
@@ -339,10 +335,10 @@ export const TimesheetItem = ({timesheet}: {timesheet: Timesheet}) => {
 	const syncError = useAppSelector(selectSyncError(timesheet.id));
 
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
-	const onItemPress = useCallback(() => {
+	const onItemPress = () => {
 		setContextMenuVisible(true);
-	}, []);
-	const hideContextMenu = useCallback(() => setContextMenuVisible(false), []);
+	};
+	const hideContextMenu = () => setContextMenuVisible(false);
 
 	const dynamicStyles = useStyle(
 		() => ({

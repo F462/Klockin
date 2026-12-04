@@ -1,5 +1,5 @@
 import {RouteProp, useRoute} from '@react-navigation/native';
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {FAB} from 'react-native-paper';
@@ -29,8 +29,8 @@ const CustomerItem = ({customer}: {customer: Customer}) => {
 	const isUserLoggedIn = useAppSelector(selectIsUserLoggedIn);
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
 
-	const onOpenContextMenu = useCallback(() => setContextMenuVisible(true), []);
-	const onHideContextMenu = useCallback(() => setContextMenuVisible(false), []);
+	const onOpenContextMenu = () => setContextMenuVisible(true);
+	const onHideContextMenu = () => setContextMenuVisible(false);
 
 	return (
 		<EntityListItem
@@ -51,7 +51,7 @@ const CustomerItem = ({customer}: {customer: Customer}) => {
 const CustomerList = () => {
 	const dispatch = useAppDispatch();
 	const customerList = useAppSelector(selectCustomerList);
-	const onRefresh = useCallback(() => dispatch(fetchCustomers()), [dispatch]);
+	const onRefresh = () => dispatch(fetchCustomers());
 
 	return (
 		<DividedList
@@ -71,8 +71,8 @@ export const CustomersScreen = () => {
 		route.params?.openCreateModal ?? false,
 	);
 
-	const onShowAddModal = useCallback(() => setAddModalVisible(true), []);
-	const onHideAddModal = useCallback(() => setAddModalVisible(false), []);
+	const onShowAddModal = () => setAddModalVisible(true);
+	const onHideAddModal = () => setAddModalVisible(false);
 
 	return (
 		<BaseScreen>

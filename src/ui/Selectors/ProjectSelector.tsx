@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useAppSelector} from 'src/features/data/context/store';
@@ -29,22 +29,17 @@ export const ProjectSelector = ({
 	const projects = useAppSelector(selectProjects);
 	const projectList = useAppSelector(selectProjectList);
 
-	const convertSelectionToProject = useCallback(
-		(
-			value: Parameters<
-				React.ComponentProps<typeof BaseSelector>['onSelection']
-			>[0],
-		) => {
-			const selectedProjectId = parseSelectedId(value.selectedList[0]);
+	const convertSelectionToProject = (
+		value: Parameters<
+			React.ComponentProps<typeof BaseSelector>['onSelection']
+		>[0],
+	) => {
+		const selectedProjectId = parseSelectedId(value.selectedList[0]);
 
-			onSelectProject(
-				selectedProjectId !== undefined
-					? projects[selectedProjectId]
-					: undefined,
-			);
-		},
-		[projects, onSelectProject],
-	);
+		onSelectProject(
+			selectedProjectId !== undefined ? projects[selectedProjectId] : undefined,
+		);
+	};
 
 	return (
 		<BaseSelector

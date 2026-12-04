@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {StyleProp, StyleSheet, ViewStyle} from 'react-native';
 import {RadioButton, useTheme} from 'react-native-paper';
 
@@ -26,7 +26,7 @@ export const ListItem = ({
 	onLongPress?: () => void;
 }>) => {
 	const theme = useTheme();
-	const combinedStyle = useMemo(() => [styles.container, style], [style]);
+	const combinedStyle = [styles.container, style];
 	return (
 		<PressableOpacity
 			style={combinedStyle}

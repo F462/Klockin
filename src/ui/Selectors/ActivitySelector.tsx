@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {
@@ -29,22 +29,19 @@ export const ActivitySelector = ({
 	const activities = useAppSelector(selectActivities);
 	const activitiesList = useAppSelector(selectActivityList);
 
-	const convertSelectionToActivity = useCallback(
-		(
-			value: Parameters<
-				React.ComponentProps<typeof BaseSelector>['onSelection']
-			>[0],
-		) => {
-			const selectedActivityId = parseSelectedId(value.selectedList[0]);
+	const convertSelectionToActivity = (
+		value: Parameters<
+			React.ComponentProps<typeof BaseSelector>['onSelection']
+		>[0],
+	) => {
+		const selectedActivityId = parseSelectedId(value.selectedList[0]);
 
-			onSelectActivity(
-				selectedActivityId !== undefined
-					? activities[selectedActivityId]
-					: undefined,
-			);
-		},
-		[activities, onSelectActivity],
-	);
+		onSelectActivity(
+			selectedActivityId !== undefined
+				? activities[selectedActivityId]
+				: undefined,
+		);
+	};
 
 	return (
 		<BaseSelector

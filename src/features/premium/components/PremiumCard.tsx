@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 import {Button, Text, useTheme} from 'react-native-paper';
@@ -57,19 +57,19 @@ export const PremiumCard = () => {
 	const purchasing = useAppSelector(selectPremiumPurchasing);
 	const error = useAppSelector(selectPremiumError);
 
-	const onRemoveAds = useCallback(() => {
+	const onRemoveAds = () => {
 		dispatch(errorCleared());
 		dispatch(purchasePremium()).catch((err) => {
 			console.warn('[premium] purchase thunk rejected:', err);
 		});
-	}, [dispatch]);
+	};
 
-	const onRestore = useCallback(() => {
+	const onRestore = () => {
 		dispatch(errorCleared());
 		dispatch(verifyPremium()).catch((err) => {
 			console.warn('[premium] restore thunk rejected:', err);
 		});
-	}, [dispatch]);
+	};
 
 	if (!available) {
 		return null;

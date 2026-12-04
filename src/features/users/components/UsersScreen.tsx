@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {FAB, Icon, Text, useTheme} from 'react-native-paper';
@@ -94,16 +94,16 @@ export const UsersScreen = () => {
 		dispatch(fetchUsers()).catch(console.error);
 	}, [dispatch]);
 
-	const onRefresh = useCallback(() => dispatch(fetchUsers()), [dispatch]);
-	const onAdd = useCallback(() => {
+	const onRefresh = () => dispatch(fetchUsers());
+	const onAdd = () => {
 		setEditingUser(undefined);
 		setModalVisible(true);
-	}, []);
-	const onEdit = useCallback((user: User) => {
+	};
+	const onEdit = (user: User) => {
 		setEditingUser(user);
 		setModalVisible(true);
-	}, []);
-	const onHideModal = useCallback(() => setModalVisible(false), []);
+	};
+	const onHideModal = () => setModalVisible(false);
 
 	return (
 		<BaseScreen>

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Icon, Text, useTheme} from 'react-native-paper';
@@ -45,7 +45,7 @@ const RoleItem = ({role, userCount}: {role: Role; userCount: number}) => {
 	const theme = useTheme();
 	const {t} = useTranslation();
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
-	const hideContextMenu = useCallback(() => setContextMenuVisible(false), []);
+	const hideContextMenu = () => setContextMenuVisible(false);
 
 	return (
 		<>
@@ -101,16 +101,20 @@ export const RolesScreen = () => {
 	const roles = useAppSelector(selectRoleList);
 	const usageCounts = useAppSelector(selectRoleUsageCounts);
 
-	const onRefresh = useCallback(async () => {
+	const onRefresh = async () => {
 		// The role catalog is derived from the users, so make sure both are
 		// current before the list is shown.
 		await dispatch(fetchUsers());
 		await dispatch(fetchRoles());
-	}, [dispatch]);
+	};
 
 	useEffect(() => {
-		onRefresh().catch(console.error);
-	}, [onRefresh]);
+		// The role catalog is derived from the users, so make sure both are
+		// current before the list is shown.
+		dispatch(fetchUsers())
+			.then(() => dispatch(fetchRoles()))
+			.catch(console.error);
+	}, [dispatch]);
 
 	return (
 		<BaseScreen>

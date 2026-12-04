@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
 	Pressable,
@@ -96,9 +96,9 @@ const StopButton = () => {
 	const theme = useTheme();
 	const scale = useResponsiveScale();
 
-	const handleStop = useCallback(() => {
+	const handleStop = () => {
 		dispatch(stopActiveTimesheet()).catch(console.warn);
-	}, [dispatch]);
+	};
 
 	return (
 		<IconButton
@@ -134,20 +134,15 @@ const DatetimeSelector = () => {
 		);
 	}, [dispatch, startMode]);
 
-	const handleStartModeChange = useCallback(
-		(value: string) => setStartMode(value as 'now' | 'fixed'),
-		[],
-	);
+	const handleStartModeChange = (value: string) =>
+		setStartMode(value as 'now' | 'fixed');
 
 	const dateUnixTimestamp = useAppSelector(selectNextTimesheetStartDate);
-	const handleDateTimePick = useCallback(
-		(
-			pickedDateTime: Parameters<
-				React.ComponentProps<typeof DateTimePicker>['onDateTimePick']
-			>[0],
-		) => dispatch(nextTimesheetStartDatetimeSet(pickedDateTime.unix())),
-		[dispatch],
-	);
+	const handleDateTimePick = (
+		pickedDateTime: Parameters<
+			React.ComponentProps<typeof DateTimePicker>['onDateTimePick']
+		>[0],
+	) => dispatch(nextTimesheetStartDatetimeSet(pickedDateTime.unix()));
 
 	return (
 		<View>
@@ -175,18 +170,13 @@ const ActivitySelector = () => {
 
 	const selectedActivity = useAppSelector(selectSelectedActivity);
 
-	const handleSelectActivity = useCallback(
-		(
-			activity: Parameters<
-				React.ComponentProps<
-					typeof ActivitySelectorComponent
-				>['onSelectActivity']
-			>[0],
-		) => {
-			dispatch(activitySelected(activity?.id));
-		},
-		[dispatch],
-	);
+	const handleSelectActivity = (
+		activity: Parameters<
+			React.ComponentProps<typeof ActivitySelectorComponent>['onSelectActivity']
+		>[0],
+	) => {
+		dispatch(activitySelected(activity?.id));
+	};
 
 	return (
 		<ActivitySelectorComponent
@@ -202,14 +192,11 @@ const ProjectSelector = () => {
 
 	const selectedProject = useAppSelector(selectSelectedProject);
 
-	const handleSelectProject = useCallback(
-		(
-			project: Parameters<
-				React.ComponentProps<typeof ProjectSelectorComponent>['onSelectProject']
-			>[0],
-		) => dispatch(projectSelected(project?.id)),
-		[dispatch],
-	);
+	const handleSelectProject = (
+		project: Parameters<
+			React.ComponentProps<typeof ProjectSelectorComponent>['onSelectProject']
+		>[0],
+	) => dispatch(projectSelected(project?.id));
 
 	return (
 		<ProjectSelectorComponent
@@ -233,7 +220,7 @@ const StartButton = () => {
 
 	const iconSize = ICON_SIZE * scale;
 
-	const handleStart = useCallback(() => {
+	const handleStart = () => {
 		dispatch(
 			newTimesheetStarted({
 				id: uuid.v4(),
@@ -245,12 +232,7 @@ const StartButton = () => {
 				activity: selectedActivityId,
 			}),
 		);
-	}, [
-		dispatch,
-		nextTimesheetStartDatetime,
-		selectedProjectId,
-		selectedActivityId,
-	]);
+	};
 
 	return canTimesheetBeStarted ? (
 		<Pressable
@@ -289,12 +271,12 @@ const RefreshView = ({children, style}: RefreshViewProps) => {
 	const dispatch = useAppDispatch();
 
 	const [refreshing, setRefreshing] = React.useState(false);
-	const onRefresh = React.useCallback(() => {
+	const onRefresh = () => {
 		setRefreshing(true);
 		dispatch(fetchTimesheets())
 			.then(() => setRefreshing(false))
 			.catch(console.warn);
-	}, [dispatch]);
+	};
 
 	return (
 		<ScrollView

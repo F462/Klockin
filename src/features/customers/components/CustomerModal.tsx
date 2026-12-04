@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {getLocales} from 'react-native-localize';
@@ -245,15 +245,12 @@ export const CustomerModal = ({
 
 	const isValid = name.trim().length > 0;
 
-	const extractErrorMessage = useCallback(
-		(action: {error?: {message?: string}}) => {
-			const message = action.error?.message;
-			return message && message.length > 0 ? message : t('customerSaveError');
-		},
-		[t],
-	);
+	const extractErrorMessage = (action: {error?: {message?: string}}) => {
+		const message = action.error?.message;
+		return message && message.length > 0 ? message : t('customerSaveError');
+	};
 
-	const onSave = useCallback(async () => {
+	const onSave = async () => {
 		if (!isValid) {
 			return;
 		}
@@ -327,34 +324,7 @@ export const CustomerModal = ({
 		if (created && !hasCompletedOnboarding) {
 			navigation.navigate('OfflineSetup');
 		}
-	}, [
-		buyerReference,
-		color,
-		comment,
-		company,
-		country,
-		currency,
-		city,
-		customer,
-		dispatch,
-		extractErrorMessage,
-		isBillable,
-		isValid,
-		isVisible,
-		hasCompletedOnboarding,
-		navigation,
-		invoiceEmail,
-		invoiceTemplate,
-		invoiceText,
-		language,
-		name,
-		number,
-		onHideModal,
-		street,
-		timezone,
-		vatId,
-		zipcode,
-	]);
+	};
 
 	return (
 		<Portal>

@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {List, Modal, Portal, useTheme} from 'react-native-paper';
@@ -23,17 +23,17 @@ const styles = StyleSheet.create({
 const useSynchronizeTimesheet = (timesheet: Timesheet) => {
 	const dispatch = useAppDispatch();
 
-	return useCallback(() => {
+	return () => {
 		dispatch(synchronizeTimesheet({timesheet})).catch(console.error);
-	}, [dispatch, timesheet]);
+	};
 };
 
 const useDeleteTimesheet = (timesheet: Timesheet) => {
 	const dispatch = useAppDispatch();
 
-	return useCallback(() => {
+	return () => {
 		dispatch(deleteTimesheet({timesheet})).catch(console.error);
-	}, [dispatch, timesheet]);
+	};
 };
 
 type TimesheetItemContextMenuProps = {
@@ -86,12 +86,10 @@ export const TimesheetItemContextMenu = ({
 		},
 	];
 
-	const createListIcon = useCallback(
-		(props: {color: string; style: Style}, iconName: string) => (
-			<List.Icon {...props} icon={iconName} />
-		),
-		[],
-	);
+	const createListIcon = (
+		props: {color: string; style: Style},
+		iconName: string,
+	) => <List.Icon {...props} icon={iconName} />;
 
 	return (
 		<>

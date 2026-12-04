@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {FlatList} from 'react-native';
 import {Divider} from 'react-native-paper';
 
@@ -18,8 +18,8 @@ export function DividedList<T>({
 	emptyComponent?: React.ReactElement;
 }) {
 	const [refreshing, setRefreshing] = useState(false);
-	const dividerCallback = useCallback(() => <Divider />, []);
-	const refreshCallback = useCallback(() => {
+	const dividerCallback = () => <Divider />;
+	const refreshCallback = () => {
 		if (!onRefresh) {
 			return;
 		}
@@ -29,7 +29,7 @@ export function DividedList<T>({
 			.then(onRefresh)
 			.catch(console.warn)
 			.finally(() => setRefreshing(false));
-	}, [onRefresh]);
+	};
 
 	return (
 		<FlatList

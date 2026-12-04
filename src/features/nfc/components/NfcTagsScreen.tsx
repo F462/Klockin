@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {FAB, Text, useTheme} from 'react-native-paper';
@@ -101,8 +101,8 @@ const NfcTagItem = ({tag}: {tag: NfcTag}) => {
 	const activity = useAppSelector(selectActivity(tag.activityId));
 	const scale = useResponsiveScale();
 
-	const onOpenContextMenu = useCallback(() => setContextMenuVisible(true), []);
-	const onHideContextMenu = useCallback(() => setContextMenuVisible(false), []);
+	const onOpenContextMenu = () => setContextMenuVisible(true);
+	const onHideContextMenu = () => setContextMenuVisible(false);
 
 	const dynamicStyles = useStyle(
 		() => ({
@@ -234,7 +234,7 @@ export const NfcTagsScreen = () => {
 		bannerText = t('nfc.reprogramming');
 	}
 
-	const onScan = useCallback(() => {
+	const onScan = () => {
 		if (isScanning) {
 			dispatch(nfcScanningStopped());
 		} else if (reprogrammingTagId !== undefined) {
@@ -242,7 +242,7 @@ export const NfcTagsScreen = () => {
 		} else {
 			dispatch(nfcScanningStarted());
 		}
-	}, [dispatch, isScanning, reprogrammingTagId]);
+	};
 
 	if (tags.length === 0 && !isScanning) {
 		return (

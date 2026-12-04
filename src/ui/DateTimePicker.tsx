@@ -3,7 +3,7 @@ import RNDateTimePicker, {
 	DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {TextInput} from 'react-native-paper';
 
@@ -39,111 +39,84 @@ export const DateTimePicker = ({
 		dayjs.unix(initialValue ?? Date.now() / 1000).toDate(),
 	);
 
-	const dayjsDate = useMemo(
-		() => (date !== undefined ? dayjs(date) : undefined),
-		[date],
-	);
+	const dayjsDate = date !== undefined ? dayjs(date) : undefined;
 
 	const [mode, setMode] = useState<AndroidNativeProps['mode']>('date');
 	const [show, setShow] = useState(false);
 
-	const onChange = useCallback(
-		(_event: DateTimePickerEvent, selectedDate: Date | undefined) => {
-			const currentDate = selectedDate;
-			setShow(false);
-			setDate(currentDate);
-			onDateTimePick(dayjs(currentDate));
-		},
-		[onDateTimePick],
-	);
+	const onChange = (
+		_event: DateTimePickerEvent,
+		selectedDate: Date | undefined,
+	) => {
+		const currentDate = selectedDate;
+		setShow(false);
+		setDate(currentDate);
+		onDateTimePick(dayjs(currentDate));
+	};
 
-	const showMode = useCallback((currentMode: AndroidNativeProps['mode']) => {
+	const showMode = (currentMode: AndroidNativeProps['mode']) => {
 		setShow(true);
 		setMode(currentMode);
-	}, []);
+	};
 
-	const showDatepicker = useCallback(() => {
+	const showDatepicker = () => {
 		showMode('date');
-	}, [showMode]);
+	};
 
-	const showTimepicker = useCallback(() => {
+	const showTimepicker = () => {
 		showMode('time');
-	}, [showMode]);
+	};
 
 	const [dateTextInputValue, setDateTextInputValue] = useState<string>();
-	const updateDateTextInput = useCallback(
-		() => setDateTextInputValue(dayjsDate?.format('YYYY-MM-DD')),
-		[dayjsDate],
-	);
+	const updateDateTextInput = () =>
+		setDateTextInputValue(dayjsDate?.format('YYYY-MM-DD'));
 	useEffect(() => {
-		updateDateTextInput();
-	}, [dayjsDate, updateDateTextInput]);
+		setDateTextInputValue(dayjsDate?.format('YYYY-MM-DD'));
+	}, [dayjsDate]);
 
 	const [timeTextInputValue, setTimeTextInputValue] = useState<string>();
-	const updateTimeTextInput = useCallback(
-		() => setTimeTextInputValue(dayjsDate?.format('HH:mm')),
-		[dayjsDate],
-	);
 	useEffect(() => {
-		updateTimeTextInput();
-	}, [dayjsDate, updateTimeTextInput]);
+		setTimeTextInputValue(dayjsDate?.format('HH:mm'));
+	}, [dayjsDate]);
 
-	const handleDateChangeText = useCallback(
-		(text: string) => setDateTextInputValue(text),
-		[],
-	);
+	const handleDateChangeText = (text: string) => setDateTextInputValue(text);
 
-	const handleDateEndEditing = useCallback(
-		(event: {nativeEvent: {text: string}}) => {
-			let newDate = dayjs(event.nativeEvent.text);
-			newDate =
-				dayjsDate === undefined
-					? newDate
-					: newDate.hour(dayjsDate.hour()).minute(dayjsDate.minute());
+	const handleDateEndEditing = (event: {nativeEvent: {text: string}}) => {
+		let newDate = dayjs(event.nativeEvent.text);
+		newDate =
+			dayjsDate === undefined
+				? newDate
+				: newDate.hour(dayjsDate.hour()).minute(dayjsDate.minute());
 
-			if (isValidDate(newDate.toDate())) {
-				onDateTimePick(newDate);
-			} else {
-				updateDateTextInput();
-			}
-		},
-		[dayjsDate, onDateTimePick, updateDateTextInput],
-	);
+		if (isValidDate(newDate.toDate())) {
+			onDateTimePick(newDate);
+		} else {
+			updateDateTextInput();
+		}
+	};
 
-	const handleTimeChangeText = useCallback(
-		(text: string) => setTimeTextInputValue(text),
-		[],
-	);
+	const handleTimeChangeText = (text: string) => setTimeTextInputValue(text);
 
-	const handleTimeEndEditing = useCallback(
-		(event: {nativeEvent: {text: string}}) => {
-			let newDate = dayjs(event.nativeEvent.text, 'HH:mm');
-			newDate =
-				dayjsDate === undefined
-					? newDate
-					: newDate
-							.year(dayjsDate.year())
-							.month(dayjsDate.month())
-							.day(dayjsDate.day());
+	const handleTimeEndEditing = (event: {nativeEvent: {text: string}}) => {
+		let newDate = dayjs(event.nativeEvent.text, 'HH:mm');
+		newDate =
+			dayjsDate === undefined
+				? newDate
+				: newDate
+						.year(dayjsDate.year())
+						.month(dayjsDate.month())
+						.day(dayjsDate.day());
 
-			if (isValidDate(newDate.toDate())) {
-				onDateTimePick(newDate);
-			} else {
-				updateDateTextInput();
-			}
-		},
-		[dayjsDate, onDateTimePick, updateDateTextInput],
-	);
+		if (isValidDate(newDate.toDate())) {
+			onDateTimePick(newDate);
+		} else {
+			updateDateTextInput();
+		}
+	};
 
-	const dateIcon = useMemo(
-		() => <TextInput.Icon icon="calendar" onPress={showDatepicker} />,
-		[showDatepicker],
-	);
+	const dateIcon = <TextInput.Icon icon="calendar" onPress={showDatepicker} />;
 
-	const timeIcon = useMemo(
-		() => <TextInput.Icon icon="clock" onPress={showTimepicker} />,
-		[showTimepicker],
-	);
+	const timeIcon = <TextInput.Icon icon="clock" onPress={showTimepicker} />;
 
 	return (
 		<>

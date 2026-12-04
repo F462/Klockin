@@ -1,4 +1,3 @@
-import {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useCan} from 'src/features/account/utils/useCan';
@@ -21,9 +20,9 @@ export const TagItemContextMenu = ({
 	const {t} = useTranslation();
 	const dispatch = useAppDispatch();
 	const can = useCan();
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(deleteTag(tag.id)).catch(console.error);
-	}, [dispatch, tag.id]);
+	};
 
 	return (
 		<EntityItemContextMenu

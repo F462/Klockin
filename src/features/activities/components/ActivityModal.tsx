@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {
@@ -187,14 +187,10 @@ export const ActivityModal = ({
 		}
 	}, [visible, isEdit, projects]);
 
-	const budgetTypeOptions = useMemo(
-		() =>
-			BUDGET_TYPES.map((option) => ({
-				value: option.value,
-				label: t(option.label),
-			})),
-		[t],
-	);
+	const budgetTypeOptions = BUDGET_TYPES.map((option) => ({
+		value: option.value,
+		label: t(option.label),
+	}));
 
 	const budgetValue = budget.trim().length
 		? Number(budget.trim().replace(',', '.'))
@@ -206,7 +202,7 @@ export const ActivityModal = ({
 		timeBudgetValue !== null &&
 		!saving;
 
-	const onSave = useCallback(async () => {
+	const onSave = async () => {
 		if (!canSave) {
 			return;
 		}
@@ -244,25 +240,7 @@ export const ActivityModal = ({
 		} finally {
 			setSaving(false);
 		}
-	}, [
-		activity,
-		budgetType,
-		budgetValue,
-		canSave,
-		color,
-		comment,
-		dispatch,
-		isBillable,
-		isVisible,
-		name,
-		navigation,
-		hasCompletedOnboarding,
-		number,
-		onHideModal,
-		projectId,
-		t,
-		timeBudgetValue,
-	]);
+	};
 
 	const selectedProject =
 		projectId === undefined ? undefined : projects[projectId];

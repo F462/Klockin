@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 
 import {useAppDispatch} from 'src/features/data/context/store';
 import {DividedList} from 'src/ui/DividedList';
@@ -14,7 +14,7 @@ export const TimesheetList = ({
 	scrollEnabled?: boolean;
 }) => {
 	const dispatch = useAppDispatch();
-	const onRefresh = useCallback(() => dispatch(fetchTimesheets()), [dispatch]);
+	const onRefresh = () => dispatch(fetchTimesheets());
 
 	return (
 		<DividedList

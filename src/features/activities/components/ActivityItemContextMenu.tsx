@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useCan} from 'src/features/account/utils/useCan';
@@ -24,15 +24,15 @@ export const ActivityItemContextMenu = ({
 	const can = useCan();
 	const [editModalVisible, setEditModalVisible] = useState(false);
 
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(removeActivity(activity.id)).catch(console.error);
-	}, [activity.id, dispatch]);
+	};
 
-	const onEditPressed = useCallback(() => {
+	const onEditPressed = () => {
 		setEditModalVisible(true);
-	}, []);
+	};
 
-	const onHideEditModal = useCallback(() => setEditModalVisible(false), []);
+	const onHideEditModal = () => setEditModalVisible(false);
 
 	return (
 		<>

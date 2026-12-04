@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {
@@ -102,9 +102,6 @@ export const AppModalProvider = ({children}: React.PropsWithChildren) => (
 
 export const useAppAlert = () => {
 	const {openModal} = useModal<AppModalParams>();
-	return useCallback(
-		(title: string, message?: string, buttons?: AppAlertButton[]) =>
-			openModal('AppAlert', {title, message, buttons}),
-		[openModal],
-	);
+	return (title: string, message?: string, buttons?: AppAlertButton[]) =>
+		openModal('AppAlert', {title, message, buttons});
 };

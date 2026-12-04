@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {getLocales} from 'react-native-localize';
@@ -192,48 +192,34 @@ export const UserModal = ({user, visible, onHideModal}: UserModalProps) => {
 		[theme.colors.background, theme.colors.error],
 	);
 
-	const localeChoices = useMemo(() => localeOptions(locale), [locale]);
-	const languageOptions = useMemo(() => {
+	const localeChoices = localeOptions(locale);
+	const languageOptions = (() => {
 		if (USER_LANGUAGES.some((option) => option.value === language)) {
 			return USER_LANGUAGES;
 		}
 		return [{value: language, label: language}, ...USER_LANGUAGES];
-	}, [language]);
-	const timezones = useMemo(
-		() =>
-			TIMEZONES.some((option) => option.value === timezone)
-				? TIMEZONES
-				: [
-						{value: timezone, label: timezone.replaceAll('_', ' ')},
-						...TIMEZONES,
-					],
-		[timezone],
-	);
-	const supervisorChoices = useMemo(
-		() =>
-			userList
-				.filter((item) => item.id !== user?.id)
-				.map((item) => ({
-					id: item.id,
-					name: item.alias || item.username,
-				})),
-		[user?.id, userList],
-	);
+	})();
+	const timezones = TIMEZONES.some((option) => option.value === timezone)
+		? TIMEZONES
+		: [{value: timezone, label: timezone.replaceAll('_', ' ')}, ...TIMEZONES];
+	const supervisorChoices = userList
+		.filter((item) => item.id !== user?.id)
+		.map((item) => ({
+			id: item.id,
+			name: item.alias || item.username,
+		}));
 	const selectedSupervisor = supervisorChoices.find(
 		(item) => item.id === supervisorId,
 	);
-	const roleOptions = useMemo(
-		() => [
-			...WELL_KNOWN_ROLES.map((name) => ({id: name, name})),
-			// Keep any roles already assigned to this user that are not one
-			// of the well-known roles, so custom roles are not silently lost
-			// when editing.
-			...(user?.roles ?? [])
-				.filter((name) => !WELL_KNOWN_ROLES.includes(name))
-				.map((name) => ({id: name, name})),
-		],
-		[user?.roles],
-	);
+	const roleOptions = [
+		...WELL_KNOWN_ROLES.map((name) => ({id: name, name})),
+		// Keep any roles already assigned to this user that are not one
+		// of the well-known roles, so custom roles are not silently lost
+		// when editing.
+		...(user?.roles ?? [])
+			.filter((name) => !WELL_KNOWN_ROLES.includes(name))
+			.map((name) => ({id: name, name})),
+	];
 
 	useEffect(() => {
 		if (!visible) {
@@ -321,11 +307,8 @@ export const UserModal = ({user, visible, onHideModal}: UserModalProps) => {
 		};
 	}, [dispatch, visible]);
 
-	const extractErrorMessage = useCallback(
-		(action: {error?: {message?: string}}) =>
-			action.error?.message || t('userSaveError'),
-		[t],
-	);
+	const extractErrorMessage = (action: {error?: {message?: string}}) =>
+		action.error?.message || t('userSaveError');
 
 	const passwordsMatch =
 		isEdit || (password.length > 0 && password === passwordConfirmation);
@@ -338,7 +321,7 @@ export const UserModal = ({user, visible, onHideModal}: UserModalProps) => {
 		passwordsMatch &&
 		!saving;
 
-	const onSave = useCallback(async () => {
+	const onSave = async () => {
 		if (!canSave) {
 			return;
 		}
@@ -404,42 +387,16 @@ export const UserModal = ({user, visible, onHideModal}: UserModalProps) => {
 		} finally {
 			setSaving(false);
 		}
-	}, [
-		accountNumber,
-		alias,
-		canSave,
-		color,
-		dispatch,
-		email,
-		enabled,
-		extractErrorMessage,
-		language,
-		locale,
-		onHideModal,
-		password,
-		requiresPasswordReset,
-		selectedRoles,
-		supervisorId,
-		systemAccount,
-		teams,
-		title,
-		timezone,
-		t,
-		user,
-		username,
-	]);
+	};
 
-	const onSupervisorSelection = useCallback(
-		(
-			selection: Parameters<
-				React.ComponentProps<typeof BaseSelector>['onSelection']
-			>[0],
-		) => {
-			const selected = selection.selectedList[0];
-			setSupervisorId(selected?._id ? Number(selected._id) : undefined);
-		},
-		[],
-	);
+	const onSupervisorSelection = (
+		selection: Parameters<
+			React.ComponentProps<typeof BaseSelector>['onSelection']
+		>[0],
+	) => {
+		const selected = selection.selectedList[0];
+		setSupervisorId(selected?._id ? Number(selected._id) : undefined);
+	};
 
 	return (
 		<Portal>

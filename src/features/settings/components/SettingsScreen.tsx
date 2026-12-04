@@ -1,6 +1,6 @@
 import {Picker} from '@react-native-picker/picker';
 import {simplePrompt} from '@sbaiahmed1/react-native-biometrics';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, Platform, ScrollView, StyleSheet} from 'react-native';
 import notifications, {AndroidImportance} from 'react-native-notify-kit';
@@ -128,22 +128,19 @@ const BiometricsSwitch = () => {
 	const isBiometricsToUnlockEnabled = useAppSelector(
 		selectIsBiometricsToUnlockEnabled,
 	);
-	const setBiometricsEnabledState = useCallback(
-		(newValue: boolean) => {
-			if (newValue) {
-				simplePrompt(t('pleaseAuthenticateToContinue'))
-					.then((result) => {
-						if (result.success) {
-							dispatch(biometricsToUnlockEnabledStateSet(true));
-						}
-					})
-					.catch((error) => console.error('Authentication error:', error));
-			} else {
-				dispatch(biometricsToUnlockEnabledStateSet(false));
-			}
-		},
-		[dispatch, t],
-	);
+	const setBiometricsEnabledState = (newValue: boolean) => {
+		if (newValue) {
+			simplePrompt(t('pleaseAuthenticateToContinue'))
+				.then((result) => {
+					if (result.success) {
+						dispatch(biometricsToUnlockEnabledStateSet(true));
+					}
+				})
+				.catch((error) => console.error('Authentication error:', error));
+		} else {
+			dispatch(biometricsToUnlockEnabledStateSet(false));
+		}
+	};
 
 	return (
 		<Switch
@@ -232,7 +229,7 @@ const DataSection = () => {
 			);
 	}, [dispatch]);
 
-	const onChooseBackupFolder = useCallback(() => {
+	const onChooseBackupFolder = () => {
 		if (isChoosingFolder || isExporting || isImporting) {
 			return;
 		}
@@ -256,9 +253,9 @@ const DataSection = () => {
 				showAlert(t('warning'), t('backupDataError'));
 			})
 			.finally(() => setIsChoosingFolder(false));
-	}, [dispatch, isChoosingFolder, isExporting, isImporting, showAlert, t]);
+	};
 
-	const onBackup = useCallback(() => {
+	const onBackup = () => {
 		if (isExporting || isImporting) {
 			return;
 		}
@@ -270,9 +267,9 @@ const DataSection = () => {
 				showAlert(t('warning'), t('backupDataError'));
 			})
 			.finally(() => setIsExporting(false));
-	}, [dispatch, isExporting, isImporting, showAlert, t]);
+	};
 
-	const onRestore = useCallback(() => {
+	const onRestore = () => {
 		if (isImporting || isExporting || isChoosingFolder) {
 			return;
 		}
@@ -299,7 +296,7 @@ const DataSection = () => {
 				},
 			},
 		]);
-	}, [dispatch, isChoosingFolder, isExporting, isImporting, showAlert, t]);
+	};
 	const backupActionsDisabled =
 		!hasBackupFolder || isExporting || isImporting || isChoosingFolder;
 
@@ -372,7 +369,7 @@ const WorkingTimeSection = () => {
 const NotificationSettingsItem = () => {
 	const {t} = useTranslation();
 
-	const openNotificationSettings = useCallback(() => {
+	const openNotificationSettings = () => {
 		const openSettings = async () => {
 			try {
 				if (Platform.OS === 'ios') {
@@ -394,7 +391,7 @@ const NotificationSettingsItem = () => {
 		};
 
 		openSettings().catch(console.warn);
-	}, [t]);
+	};
 
 	return (
 		<List.Section>

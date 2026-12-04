@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {FAB, Text, useTheme} from 'react-native-paper';
@@ -37,8 +37,8 @@ const TeamItem = ({team}: {team: Team}) => {
 	const isUserLoggedIn = useAppSelector(selectIsUserLoggedIn);
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
 	const [editModalVisible, setEditModalVisible] = useState(false);
-	const hideContextMenu = useCallback(() => setContextMenuVisible(false), []);
-	const showEditModal = useCallback(() => setEditModalVisible(true), []);
+	const hideContextMenu = () => setContextMenuVisible(false);
+	const showEditModal = () => setEditModalVisible(true);
 
 	return (
 		<>
@@ -93,11 +93,11 @@ export const TeamsScreen = () => {
 	const teams = useAppSelector(selectTeamList);
 	const [addModalVisible, setAddModalVisible] = useState(false);
 
-	const onRefresh = useCallback(() => dispatch(fetchTeams()), [dispatch]);
+	const onRefresh = () => dispatch(fetchTeams());
 
 	useEffect(() => {
-		onRefresh().catch(console.error);
-	}, [onRefresh]);
+		dispatch(fetchTeams()).catch(console.error);
+	}, [dispatch]);
 
 	return (
 		<BaseScreen>

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
 	BackHandler,
@@ -81,29 +81,26 @@ export const QrScanner = ({onCredentialsScanned, onClose}: QrScannerProps) => {
 	const [error, setError] = useState<string | null>(null);
 	const hasProcessedScan = useRef(false);
 
-	const handleDetected = useCallback(
-		(value: string) => {
-			if (hasProcessedScan.current) {
-				return;
-			}
-			try {
-				const credentials = parseQrCredentials(value);
-				hasProcessedScan.current = true;
-				setError(null);
-				onCredentialsScanned(credentials);
-			} catch (err) {
-				const message = err instanceof Error ? err.message : 'qr.unknownError';
-				setError((prev) => (prev === message ? prev : message));
-			}
-		},
-		[onCredentialsScanned],
-	);
+	const handleDetected = (value: string) => {
+		if (hasProcessedScan.current) {
+			return;
+		}
+		try {
+			const credentials = parseQrCredentials(value);
+			hasProcessedScan.current = true;
+			setError(null);
+			onCredentialsScanned(credentials);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : 'qr.unknownError';
+			setError((prev) => (prev === message ? prev : message));
+		}
+	};
 
-	const handleRequestPermission = useCallback(() => {
+	const handleRequestPermission = () => {
 		requestPermission().catch(console.error);
-	}, [requestPermission]);
+	};
 
-	const handleOpenSettings = useCallback(() => {
+	const handleOpenSettings = () => {
 		const openSettings = async () => {
 			if (Platform.OS === 'ios') {
 				await Linking.openURL('app-settings:');
@@ -112,7 +109,7 @@ export const QrScanner = ({onCredentialsScanned, onClose}: QrScannerProps) => {
 			}
 		};
 		openSettings().catch(console.error);
-	}, []);
+	};
 
 	// Back handler
 	useEffect(() => {

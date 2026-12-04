@@ -5,7 +5,7 @@ import {
 } from '@react-navigation/drawer';
 import {NavigationContainer} from '@react-navigation/native';
 import {simplePrompt} from '@sbaiahmed1/react-native-biometrics';
-import React, {useCallback, useEffect} from 'react';
+import React, {useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import BootSplash from 'react-native-bootsplash';
@@ -36,7 +36,7 @@ const SessionUnlockComponent = () => {
 	const {t} = useTranslation();
 	const dispatch = useAppDispatch();
 
-	const authenticate = useCallback(() => {
+	useEffect(() => {
 		simplePrompt(t('pleaseAuthenticateToContinue'))
 			.then((result) => {
 				if (result.success) {
@@ -50,10 +50,6 @@ const SessionUnlockComponent = () => {
 				exitApp();
 			});
 	}, [dispatch, t]);
-
-	useEffect(() => {
-		authenticate();
-	}, [authenticate]);
 
 	return null;
 };
@@ -89,10 +85,7 @@ export const RootNavigation = () => {
 	const initialRouteName: keyof ScreenParameters = useInitialRouteName();
 	const theme = useTheme<any>();
 
-	const header = useCallback(
-		(props: DrawerHeaderProps) => <DefaultHeader {...props} />,
-		[],
-	);
+	const header = (props: DrawerHeaderProps) => <DefaultHeader {...props} />;
 
 	const isSessionUnlocked = useAppSelector(selectIsSessionUnlocked);
 

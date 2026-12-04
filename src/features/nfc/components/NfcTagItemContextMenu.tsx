@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {useAppDispatch} from 'src/features/data/context/store';
@@ -22,19 +22,19 @@ export const NfcTagItemContextMenu = ({
 	const dispatch = useAppDispatch();
 	const [editModalVisible, setEditModalVisible] = useState(false);
 
-	const onConfirmDelete = useCallback(() => {
+	const onConfirmDelete = () => {
 		dispatch(nfcTagRemoved(tag.id));
-	}, [dispatch, tag.id]);
+	};
 
-	const onEditPressed = useCallback(() => {
+	const onEditPressed = () => {
 		setEditModalVisible(true);
-	}, []);
+	};
 
-	const onReprogramPressed = useCallback(() => {
+	const onReprogramPressed = () => {
 		dispatch(nfcReprogrammingStarted(tag.id));
-	}, [dispatch, tag.id]);
+	};
 
-	const onHideEditModal = useCallback(() => setEditModalVisible(false), []);
+	const onHideEditModal = () => setEditModalVisible(false);
 
 	return (
 		<>

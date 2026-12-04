@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 
 import {BaseSelector} from './BaseSelector';
 
@@ -24,10 +24,10 @@ export function OptionSelector({
 	label,
 	onSelection,
 }: OptionSelectorProps) {
-	const elements = useMemo(
-		() => options.map((option) => ({id: option.value, name: option.label})),
-		[options],
-	);
+	const elements = options.map((option) => ({
+		id: option.value,
+		name: option.label,
+	}));
 
 	const selectedElement = elements.find(
 		(element) => element.id === selectedValue,

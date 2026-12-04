@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {
@@ -162,20 +162,15 @@ export const TeamModal = ({
 		};
 	}, [dispatch, visible, team]);
 
-	const memberChoices = useMemo<MemberChoice[]>(
-		() =>
-			userList
-				.filter((user) => user.enabled !== false)
-				.map((user) => ({
-					id: user.id,
-					name: user.alias ?? user.username,
-				})),
-		[userList],
-	);
+	const memberChoices = userList
+		.filter((user) => user.enabled !== false)
+		.map((user) => ({
+			id: user.id,
+			name: user.alias ?? user.username,
+		}));
 
-	const selectedMembers = useMemo(
-		() => memberChoices.filter((member) => memberIds.includes(member.id)),
-		[memberChoices, memberIds],
+	const selectedMembers = memberChoices.filter((member) =>
+		memberIds.includes(member.id),
 	);
 
 	const selectedLead = selectedMembers.find(
@@ -185,24 +180,21 @@ export const TeamModal = ({
 	const trimmedName = name.trim();
 	const canSave = trimmedName.length > 0 && memberIds.length > 0 && !saving;
 
-	const onMemberSelection = useCallback((selected: MemberChoice[]) => {
+	const onMemberSelection = (selected: MemberChoice[]) => {
 		const ids = selected.map((member) => member.id);
 		setMemberIds(ids);
 		// Keep the lead inside the team: fall back to the first member.
 		setTeamLeadId((current) =>
 			current !== null && ids.includes(current) ? current : (ids[0] ?? null),
 		);
-	}, []);
+	};
 
-	const extractErrorMessage = useCallback(
-		(action: {error?: {message?: string}}) => {
-			const message = action.error?.message;
-			return message && message.length > 0 ? message : t('teamSaveError');
-		},
-		[t],
-	);
+	const extractErrorMessage = (action: {error?: {message?: string}}) => {
+		const message = action.error?.message;
+		return message && message.length > 0 ? message : t('teamSaveError');
+	};
 
-	const onSave = useCallback(async () => {
+	const onSave = async () => {
 		if (!canSave) {
 			return;
 		}
@@ -252,18 +244,7 @@ export const TeamModal = ({
 		} finally {
 			setSaving(false);
 		}
-	}, [
-		canSave,
-		color,
-		dispatch,
-		extractErrorMessage,
-		memberIds,
-		onHideModal,
-		team,
-		teamLeadId,
-		trimmedName,
-		userList,
-	]);
+	};
 
 	return (
 		<Portal>

@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useState} from 'react';
 import {IconButton} from 'react-native-paper';
 
 import {selectIsUserLoggedIn} from 'src/features/account/context/accountSelectors';
@@ -40,7 +40,7 @@ export const SynchronizationIndicator = () => {
 		selectIsWorkContractHoursSyncInProgress,
 	);
 
-	const iconToDisplay = useMemo(() => {
+	const iconToDisplay = (() => {
 		const {iconString, iconCallback} = (() => {
 			if (isInternetReachable === false) {
 				return {
@@ -86,19 +86,7 @@ export const SynchronizationIndicator = () => {
 		})();
 
 		return <IconButton icon={iconString} onPress={iconCallback} size={30} />;
-	}, [
-		areAllTimesheetsInSync,
-		hasUnsynchronizedCustomers,
-		hasUnsynchronizedProjects,
-		hasUnsynchronizedTags,
-		hasUnsynchronizedUsers,
-		isInternetReachable,
-		isUserLoggedIn,
-		isUserLoggingIn,
-		hasWorkContractSyncStatus,
-		isWorkContractSyncInProgress,
-		navigation,
-	]);
+	})();
 
 	return (
 		<>

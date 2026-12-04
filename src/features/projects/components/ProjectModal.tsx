@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {
@@ -274,38 +274,28 @@ export const ProjectModal = ({
 		}
 	}, [visible, isEdit, customerList]);
 
-	const budgetTypeOptions = useMemo(
-		() =>
-			BUDGET_TYPES.map((option) => ({
-				value: option.value,
-				label: t(option.label),
-			})),
-		[t],
-	);
+	const budgetTypeOptions = BUDGET_TYPES.map((option) => ({
+		value: option.value,
+		label: t(option.label),
+	}));
 
-	const onCustomerSelection = useCallback(
-		(
-			value: Parameters<
-				React.ComponentProps<typeof BaseSelector>['onSelection']
-			>[0],
-		) => {
-			const selectedCustomerId = parseSelectedId(value.selectedList[0]);
-			setCustomer(customerList.find((item) => item.id === selectedCustomerId));
-		},
-		[customerList],
-	);
+	const onCustomerSelection = (
+		value: Parameters<
+			React.ComponentProps<typeof BaseSelector>['onSelection']
+		>[0],
+	) => {
+		const selectedCustomerId = parseSelectedId(value.selectedList[0]);
+		setCustomer(customerList.find((item) => item.id === selectedCustomerId));
+	};
 
-	const extractErrorMessage = useCallback(
-		(action: {error?: {message?: string}}) => {
-			const message = action.error?.message;
-			return message && message.length > 0 ? message : t('projectSaveError');
-		},
-		[t],
-	);
+	const extractErrorMessage = (action: {error?: {message?: string}}) => {
+		const message = action.error?.message;
+		return message && message.length > 0 ? message : t('projectSaveError');
+	};
 
 	const canSave = name.trim() !== '' && (isEdit || customer !== undefined);
 
-	const onSave = useCallback(async () => {
+	const onSave = async () => {
 		if (!canSave) {
 			return;
 		}
@@ -383,33 +373,7 @@ export const ProjectModal = ({
 		if (created && !hasCompletedOnboarding) {
 			navigation.navigate('OfflineSetup');
 		}
-	}, [
-		budget,
-		budgetType,
-		canSave,
-		comment,
-		color,
-		customer,
-		dispatch,
-		end,
-		extractErrorMessage,
-		globalActivities,
-		hasCompletedOnboarding,
-		invoiceText,
-		isBillable,
-		isVisible,
-		lockedUntil,
-		name,
-		navigation,
-		number,
-		onHideModal,
-		orderDate,
-		orderNumber,
-		project,
-		start,
-		teams,
-		timeBudget,
-	]);
+	};
 
 	return (
 		<Portal>

@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, List, Modal, Portal, Text, useTheme} from 'react-native-paper';
@@ -101,29 +101,29 @@ export const EntityItemContextMenu = ({
 	const [deleteConfirmationVisible, setDeleteConfirmationVisible] =
 		useState(false);
 
-	const onOpenDeleteConfirmation = useCallback(() => {
+	const onOpenDeleteConfirmation = () => {
 		onHideMenu();
 		setDeleteConfirmationVisible(true);
-	}, [onHideMenu]);
+	};
 
-	const onHideDeleteConfirmation = useCallback(() => {
+	const onHideDeleteConfirmation = () => {
 		setDeleteConfirmationVisible(false);
-	}, []);
+	};
 
-	const onConfirmDeletePressed = useCallback(() => {
+	const onConfirmDeletePressed = () => {
 		setDeleteConfirmationVisible(false);
 		onConfirmDelete();
-	}, [onConfirmDelete]);
+	};
 
-	const onEditPressed = useCallback(() => {
+	const onEditPressed = () => {
 		onHideMenu();
 		onEdit?.();
-	}, [onHideMenu, onEdit]);
+	};
 
-	const onActionPressed = useCallback(() => {
+	const onActionPressed = () => {
 		onHideMenu();
 		onAction?.();
-	}, [onHideMenu, onAction]);
+	};
 
 	const dynamicStyles = useStyle(
 		() => ({
@@ -134,12 +134,10 @@ export const EntityItemContextMenu = ({
 		[theme.colors.background],
 	);
 
-	const createListIcon = useCallback(
-		(props: {color: string; style: Style}, iconName: string) => (
-			<List.Icon {...props} icon={iconName} />
-		),
-		[],
-	);
+	const createListIcon = (
+		props: {color: string; style: Style},
+		iconName: string,
+	) => <List.Icon {...props} icon={iconName} />;
 
 	return (
 		<Portal>
