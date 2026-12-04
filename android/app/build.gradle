@@ -111,6 +111,12 @@ android {
         // same build type as the app APK (driven by `-DtestBuildType=...`).
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Content provider authority of the Wear OS companion app bridge.
+        // Variant-specific (see `debug` below) so the debug and release APKs
+        // can be installed side by side without a provider authority clash.
+        buildConfigField("String", "WEAR_PROVIDER_AUTHORITY", "\"com.github.f462.klockin.wear\"")
+        manifestPlaceholders = [wearProviderAuthority: "com.github.f462.klockin.wear"]
     }
     signingConfigs {
         debug {
@@ -140,6 +146,9 @@ android {
             signingConfig signingConfigs.debug
             // Suffix or override for Debug build
             applicationIdSuffix ".debug"
+            // Distinct Wear provider authority for the debug build (see above).
+            buildConfigField("String", "WEAR_PROVIDER_AUTHORITY", "\"com.github.f462.klockin.debug.wear\"")
+            manifestPlaceholders = [wearProviderAuthority: "com.github.f462.klockin.debug.wear"]
         }
         release {
             // F-Droid signs the APK with its own key by default, so we do NOT

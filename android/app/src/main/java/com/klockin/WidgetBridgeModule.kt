@@ -52,6 +52,7 @@ class WidgetBridgeModule(context: ReactApplicationContext) : ReactContextBaseJav
     editor.apply()
 
     TimesheetWidgetData.refreshAll(reactApplicationContext, scheduleRefresh = true)
+    WearStateProvider.notifyChange(reactApplicationContext)
   }
 
   @ReactMethod
@@ -93,6 +94,7 @@ class WidgetBridgeModule(context: ReactApplicationContext) : ReactContextBaseJav
     editor.apply()
 
     ActiveTimesheetNotificationService.sync(reactApplicationContext)
+    WearStateProvider.notifyChange(reactApplicationContext)
   }
 
   @ReactMethod

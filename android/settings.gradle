@@ -75,4 +75,5 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 rootProject.name = 'Klockin'
 include ':app'
+include ':wear'
 includeBuild('../node_modules/@react-native/gradle-plugin')

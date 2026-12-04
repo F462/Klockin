@@ -73,6 +73,13 @@
     <receiver
       android:name=".ActiveTimesheetNotificationReceiver"
       android:exported="false" />
+    <receiver
+      android:name=".WearCommandReceiver"
+      android:exported="true" />
+    <provider
+      android:name=".WearStateProvider"
+      android:authorities="${wearProviderAuthority}"
+      android:exported="true" />
     <service
       android:name=".ActiveTimesheetNotificationService"
       android:foregroundServiceType="specialUse"
