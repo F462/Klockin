@@ -1,5 +1,5 @@
 import path from 'path';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, StyleSheet, View} from 'react-native';
 import {Button, Portal, TextInput, useTheme} from 'react-native-paper';
@@ -53,14 +53,20 @@ export const AccountScreen = () => {
 
 	const isUserLoggedIn = useAppSelector(selectIsUserLoggedIn);
 	const hasCompletedOnboarding = useAppSelector(selectHasCompletedOnboarding);
+	// Track whether the user was already logged in when this screen mounted so
+	// the post-login redirect only fires on the not-logged-in -> logged-in
+	// transition. Otherwise, opening the Account screen while signed in would
+	// immediately bounce the user to the ActiveTimesheet screen.
+	const wasLoggedInRef = useRef(isUserLoggedIn);
 	useEffect(() => {
-		if (isUserLoggedIn) {
+		if (isUserLoggedIn && !wasLoggedInRef.current) {
 			dispatch(onboardingCompleted());
 			navigation.reset({
 				index: 0,
 				routes: [{name: 'ActiveTimesheet'}],
 			});
 		}
+		wasLoggedInRef.current = isUserLoggedIn;
 	}, [isUserLoggedIn, navigation, dispatch]);
 
 	const [apiToken, setApiToken] = useState('');
