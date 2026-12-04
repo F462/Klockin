@@ -20,14 +20,14 @@ If you add a new native dependency, verify it is free software and pulls no
 
 Klockin ships in two variants selected at **bundle** time by the `ADS_ENABLED`
 environment variable (default: enabled). Keep all three build-time gates in
-sync — they all read the same variable and treat it as *disabled* only when it
+sync — they all read the same variable and treat it as _disabled_ only when it
 is explicitly falsy (`false` / `0` / empty):
 
-| Gate | File | Effect when `ADS_ENABLED=false` |
-| ---- | ---- | ------------------------------- |
-| JS constants | `babel-plugin-inline-ads-flag.js` | inlines `ADS_ENABLED` to `false` and the ad unit IDs to `undefined` |
-| JS bundle | `metro.config.js` | resolves `react-native-google-mobile-ads` + `react-native-iap` to local no-op stubs |
-| Native linking | `android/settings.gradle` | strips both libraries from Gradle autolinking |
+| Gate           | File                              | Effect when `ADS_ENABLED=false`                                                     |
+| -------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| JS constants   | `babel-plugin-inline-ads-flag.js` | inlines `ADS_ENABLED` to `false` and the ad unit IDs to `undefined`                 |
+| JS bundle      | `metro.config.js`                 | resolves `react-native-google-mobile-ads` + `react-native-iap` to local no-op stubs |
+| Native linking | `android/settings.gradle`         | strips both libraries from Gradle autolinking                                       |
 
 Result:
 
@@ -88,6 +88,26 @@ cd android && ./gradlew assembleRelease
 # E2E build (pulls the Detox driver + its ProGuard rules)
 cd android && ./gradlew :app:assembleDebug :app:assembleAndroidTest -DtestBuildType=debug -PenableDetox
 ```
+
+### The `:wear` module is opt-in
+
+The Wear OS companion app is **excluded from the Gradle project by default**
+(see `android/settings.gradle`), so plain aggregate builds (`assembleDebug` /
+`assembleRelease`, `yarn android`, store CI) never configure, build, or
+sign-validate `:wear`. Opt in only when building the watch app:
+
+```sh
+# Debug / release builds of the Wear OS companion app
+yarn android:wear            # == ./gradlew -PincludeWear=true :wear:assembleDebug
+yarn android:wear:release    # == ./gradlew -PincludeWear=true :wear:assembleRelease
+```
+
+(The `INCLUDE_WEAR=true` environment variable is equivalent to `-PincludeWear=true`.)
+
+> **Pitfall:** keep `package.json` **free of JSON comments** —
+> react-native-reanimated's Gradle build parses it with Groovy's
+> `JsonSlurper`, which rejects them (npm/yarn tolerate them, so this breaks
+> only during Gradle configuration).
 
 The `detox` scripts already pass `-PenableDetox` (see `.detoxrc.js`), so
 `yarn test:e2e` / `yarn build:e2e` continue to work unchanged.

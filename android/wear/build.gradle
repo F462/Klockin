@@ -10,6 +10,12 @@ apply plugin: "org.jetbrains.kotlin.plugin.compose"
  * `WearCommandReceiver` broadcast receiver. All business logic (store, sync,
  * persistence) stays in the phone app. No Google Play Services dependencies,
  * so the APK is F-Droid compatible.
+ *
+ * This module is **opt-in**: `settings.gradle` only includes `:wear` when
+ * `-PincludeWear` (or `INCLUDE_WEAR=true`) is set, so phone-app builds never
+ * build or sign the watch APK. Build it with
+ * `./gradlew -PincludeWear :wear:assembleDebug|Release`
+ * (or `yarn android:wear` / `yarn android:wear:release`).
  */
 android {
     namespace "com.github.f462.klockin.wear"

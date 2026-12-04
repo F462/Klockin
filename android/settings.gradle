@@ -75,5 +75,25 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 rootProject.name = 'Klockin'
 include ':app'
-include ':wear'
+
+// The Wear OS companion app (`:wear`) is a separate APK and is **opt-in**.
+// Including it unconditionally means every root-level aggregate build
+// (`./gradlew assembleDebug` / `assembleRelease`, e.g. `yarn android` or the
+// store/F-Droid CI) also configures, builds, and sign-validates `:wear` —
+// which fails on machines without the wear release keystore and produces an
+// extra APK store pipelines can mistake for the one to publish.
+//
+// Opt in explicitly (property or env var) when you want to build the wear app:
+//   cd android && ./gradlew -PincludeWear :wear:assembleDebug
+//   INCLUDE_WEAR=true ./gradlew assembleDebug
+// (`yarn android:wear` / `yarn android:wear:release` already pass the flag.)
+def includeWearFlag = {
+    def v = [System.getenv('INCLUDE_WEAR'),
+             startParameter.projectProperties.get('includeWear')]
+    v.any { it != null && it.toString().toLowerCase() in ['true', '1', 'yes'] }
+}()
+if (includeWearFlag) {
+    include ':wear'
+}
+
 includeBuild('../node_modules/@react-native/gradle-plugin')
