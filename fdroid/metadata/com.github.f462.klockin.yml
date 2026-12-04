@@ -13,9 +13,20 @@ GitSubmodule: ''
 License: GPL-3.0-only
 
 # The (latest) version code and name of the app
-# Keep in sync with android/app/build.gradle and package.json on every release.
+# Keep in sync with the -PversionCode/-PversionName in the build command
+# below and with `version` in package.json on every release.
 VersionCode: 1
 VersionName: '1.0.0'
+
+# Release notes for this version (F-Droid keeps the history of previous
+# releases in its own database; only the current release needs to be listed).
+# Keep in sync with the matching `## <version>` section in CHANGELOG.md.
+Changelog:
+  - Initial F-Droid release of Klockin
+  - One-tap timesheet start/stop for Kimai, offline-first with delayed sync
+  - Home-screen widget + active timesheet notification (pause/resume/stop)
+  - Start timesheets via NFC tag, QR code, or biometric unlock
+  - Wear OS companion app (shipped as a separate listing)
 
 # The human-readable name of the app
 AppName: Klockin
@@ -86,7 +97,10 @@ Gradle:
           # would produce a second APK that F-Droid's Gradle plugin could
           # mistake for the one to sign/publish. The wear app ships on its
           # own (see `scripts/android.ts` / `yarn android:wear:release`).
-          - cd android && ./gradlew :app:assembleRelease
+          # -PversionCode/-PversionName are passed explicitly so the APK
+          # manifest always matches the VersionCode/VersionName above
+          # (bump both together on every release).
+          - cd android && ./gradlew :app:assembleRelease -PversionCode=1 -PversionName=1.0.0
       # F-Droid signs the resulting APK with its own key; no release keystore
       # is required in the repo (see android/app/build.gradle).
       #
