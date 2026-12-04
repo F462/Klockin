@@ -18,16 +18,16 @@ export const getTimesheetDurationInSeconds = (
 	timesheet: Timesheet,
 	now: dayjs.Dayjs,
 ): number => {
+	if (timesheet.begin && timesheet.end == null) {
+		return Math.max(0, now.diff(dayjs(timesheet.begin)) / 1000);
+	}
+
 	if (timesheet.duration) {
 		return timesheet.duration;
 	}
 
 	if (timesheet.begin && timesheet.end) {
 		return dayjs(timesheet.end).diff(dayjs(timesheet.begin)) / 1000;
-	}
-
-	if (timesheet.begin) {
-		return Math.max(0, now.diff(dayjs(timesheet.begin)) / 1000);
 	}
 
 	return 0;

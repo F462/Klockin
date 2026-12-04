@@ -3,6 +3,7 @@ import duration from 'dayjs/plugin/duration';
 
 import {
 	calculateOvertimeInSeconds,
+	computeMonthlyOverview,
 	countWorkingDays,
 	formatDurationInSeconds,
 	getMonthDetail,
@@ -51,6 +52,16 @@ describe('overviewUtils', () => {
 			const timesheet: Timesheet = {
 				id: '3',
 				begin: '2026-09-29T10:00:00',
+			};
+			expect(getTimesheetDurationInSeconds(timesheet, now)).toBe(2 * 3600);
+		});
+
+		it('ignores stale explicit duration when a timesheet is still running', () => {
+			const timesheet: Timesheet = {
+				id: '3b',
+				begin: '2026-09-29T10:00:00',
+				end: null,
+				duration: 900,
 			};
 			expect(getTimesheetDurationInSeconds(timesheet, now)).toBe(2 * 3600);
 		});
@@ -190,6 +201,34 @@ describe('overviewUtils', () => {
 			expect(detail.days[3].expectedSeconds).toBe(2 * 3600);
 			expect(detail.days[2].isWorkingDay).toBe(true);
 			expect(detail.days[3].isWorkingDay).toBe(true);
+		});
+	});
+
+	describe('computeMonthlyOverview with running timesheet', () => {
+		it('includes running timesheet elapsed time in monthly and overall sums', () => {
+			const now = dayjs('2026-01-02T12:00:00'); // Friday, Jan 2
+			const runningTimesheet: Timesheet = {
+				id: 'running-1',
+				begin: '2026-01-02T09:00:00',
+				end: null,
+				duration: 0,
+			};
+
+			const overview = computeMonthlyOverview(
+				now,
+				[runningTimesheet],
+				standardWorkContract,
+			);
+
+			const january = overview.months[0];
+			const janPastDelta = january.days
+				.filter((day) => !day.isFuture)
+				.reduce((sum, day) => sum + day.deltaSeconds, 0);
+
+			// Jan 1 (Thu, 8h expected) + Jan 2 (Fri, 8h expected, 3h worked) = -13h
+			expect(overview.yearWorkedInSeconds).toBe(3 * 3600);
+			expect(overview.yearDeltaInSeconds).toBe(-13 * 3600);
+			expect(janPastDelta).toBe(-13 * 3600);
 		});
 	});
 });

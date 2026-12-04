@@ -18,3 +18,11 @@ export const selectTimesheetListOfCurrentYear = createSelector(
 		);
 	},
 );
+
+export const selectHasRunningTimesheet = createSelector(
+	[selectTimesheetListOfCurrentYear],
+	(timesheets) =>
+		timesheets.some(
+			(timesheet) => timesheet.begin !== undefined && timesheet.end == null,
+		),
+);

@@ -1,17 +1,33 @@
+import {isAnyOf} from '@reduxjs/toolkit';
+
+import {
+	newTimesheetStarted,
+	timesheetStopped,
+} from 'src/features/activeTimesheet/context/activeTimesheetSlice';
 import {AppStartListening} from 'src/features/data/context/store';
 import {workContractHoursPerDaySet} from 'src/features/settings/context/settingsSlice';
-import {timesheetsUpdated} from 'src/features/timesheets/context/timesheetsSlice';
+import {timesheetEdited} from 'src/features/timesheets/context/timesheetActions';
+import {
+	timesheetDeleted,
+	timesheetsUpdated,
+} from 'src/features/timesheets/context/timesheetsSlice';
 import {computeOverview} from './overviewThunks';
 
-const recomputeOverviewOnTimesheetsUpdated = (
+const recomputeOverviewOnTimesheetsChanged = (
 	startListening: AppStartListening,
 ) => {
 	startListening({
-		actionCreator: timesheetsUpdated,
+		matcher: isAnyOf(
+			timesheetsUpdated,
+			timesheetDeleted,
+			timesheetEdited,
+			newTimesheetStarted,
+			timesheetStopped,
+		),
 		effect: async (_, listenerApi) => {
 			// The heavy overtime calculation is done here, right after the
-			// timesheets were fetched and written to the store, so screens
-			// only have to display the pre-computed result.
+			// timesheets were updated in the store, so screens only have to
+			// display the pre-computed result.
 			await listenerApi.dispatch(computeOverview());
 		},
 	});
@@ -29,6 +45,6 @@ const recomputeOverviewOnStandardWorkingHoursChanged = (
 };
 
 export const startOverviewListeners = (startListening: AppStartListening) => {
-	recomputeOverviewOnTimesheetsUpdated(startListening);
+	recomputeOverviewOnTimesheetsChanged(startListening);
 	recomputeOverviewOnStandardWorkingHoursChanged(startListening);
 };
