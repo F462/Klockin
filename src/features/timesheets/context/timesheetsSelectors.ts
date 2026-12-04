@@ -26,14 +26,20 @@ const selectTimesheetIdTable = createSelector(
 	(timesheetState) => timesheetState.timesheetIdTable,
 );
 
+/**
+ * Parses an ISO timestamp to milliseconds since the epoch. Returns NaN for
+ * missing/invalid values, which preserves the comparison semantics of the
+ * previous `dayjs(timestamp).unix()` usage without allocating a dayjs object.
+ */
+const parseTimestamp = (timestamp: string | null | undefined): number =>
+	timestamp != null ? Date.parse(timestamp) : NaN;
+
 export const selectTimesheetList = createSelector(
 	[selectTimesheets],
 	(timesheets) =>
-		Object.values(timesheets).sort((a, b) => {
-			const aTimestamp = dayjs(a.begin);
-			const bTimestamp = dayjs(b.begin);
-			return bTimestamp.unix() - aTimestamp.unix();
-		}),
+		Object.values(timesheets).sort(
+			(a, b) => parseTimestamp(b.begin) - parseTimestamp(a.begin),
+		),
 );
 
 export const selectTimesheetListForDate = createSelector(
@@ -95,11 +101,13 @@ export const selectOnlyLocalTimesheets = createSelector(
 export const selectTimesheetListOfCurrentDay = createSelector(
 	[selectTimesheetList],
 	(timesheets) => {
-		return timesheets.filter(
-			(timesheet) =>
-				dayjs(timesheet.begin).unix() - dayjs().startOf('day').unix() > 0 &&
-				dayjs(timesheet.begin).unix() - dayjs().endOf('day').unix() < 0,
-		);
+		const startOfToday = dayjs().startOf('day').valueOf();
+		const endOfToday = dayjs().endOf('day').valueOf();
+
+		return timesheets.filter((timesheet) => {
+			const timestamp = parseTimestamp(timesheet.begin);
+			return timestamp - startOfToday > 0 && timestamp - endOfToday < 0;
+		});
 	},
 );
 

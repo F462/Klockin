@@ -19,7 +19,7 @@ import {
 	selectSyncState,
 } from 'src/features/synchronization/context/synchronizationSelectors';
 import {SyncState} from 'src/features/synchronization/types';
-import {selectTagList} from 'src/features/tags/context/tagsSelectors';
+import {selectTagNameToTagMap} from 'src/features/tags/context/tagsSelectors';
 import {useResponsiveScale} from 'src/features/theming/utils/useResponsiveScale';
 import {useStyle} from 'src/features/theming/utils/useStyle';
 import {useTime} from 'src/features/utils/useTime';
@@ -199,34 +199,73 @@ const TimesheetSyncIndicator = ({timesheet, scale}: TimesheetItemProps) => {
 	);
 };
 
-const TimesheetDurationDisplay = ({timesheet, scale}: TimesheetItemProps) => {
-	const now = useTime(20_000);
+const TimesheetDurationText = ({
+	displayedDuration,
+	scale,
+}: {
+	displayedDuration: string;
+	scale: number;
+}) => (
+	<Text
+		variant="titleSmall"
+		style={[styles.duration, scaledTextStyle(scale, 'titleSmall')]}>
+		{displayedDuration}
+	</Text>
+);
 
+/**
+ * Duration of a finished timesheet (has a `duration` or an `end`).
+ * Computed once; does not tick.
+ */
+const StaticTimesheetDurationDisplay = ({
+	timesheet,
+	scale,
+}: TimesheetItemProps) => {
 	const displayedDuration = useMemo(() => {
-		const duration = (() => {
-			if (timesheet.duration) {
-				return timesheet.duration * 1000;
-			}
+		let duration: number;
 
-			if (timesheet.begin && timesheet.end) {
-				const calculatedTimesheetDuration = dayjs(timesheet.end).diff(
-					dayjs(timesheet.begin),
-				);
-				return calculatedTimesheetDuration;
-			}
-
-			return now.diff(dayjs(timesheet.begin));
-		})();
+		if (timesheet.duration) {
+			duration = timesheet.duration * 1000;
+		} else if (timesheet.begin && timesheet.end) {
+			duration = dayjs(timesheet.end).diff(dayjs(timesheet.begin));
+		} else {
+			duration = 0;
+		}
 
 		return dayjs.duration(duration).format('HH:mm');
-	}, [now, timesheet.begin, timesheet.duration, timesheet.end]);
+	}, [timesheet.begin, timesheet.duration, timesheet.end]);
 
 	return (
-		<Text
-			variant="titleSmall"
-			style={[styles.duration, scaledTextStyle(scale, 'titleSmall')]}>
-			{displayedDuration}
-		</Text>
+		<TimesheetDurationText
+			displayedDuration={displayedDuration}
+			scale={scale}
+		/>
+	);
+};
+
+/**
+ * Duration of the currently running timesheet (has a `begin` but neither a
+ * `duration` nor an `end`). Re-computed every 20s while visible.
+ *
+ * Only the single active timesheet row uses this variant, so the app owns at
+ * most one interval timer instead of one per list row.
+ */
+const LiveTimesheetDurationDisplay = ({
+	timesheet,
+	scale,
+}: TimesheetItemProps) => {
+	const now = useTime(20_000);
+
+	const displayedDuration = useMemo(
+		() => dayjs.duration(now.diff(dayjs(timesheet.begin))).format('HH:mm'),
+		[now, timesheet.begin],
+	);
+
+	return (
+		<TimesheetDurationText
+			displayedDuration={displayedDuration}
+			scale={scale}
+		/>
 	);
 };
 
@@ -296,7 +335,7 @@ export const TimesheetItem = ({timesheet}: {timesheet: Timesheet}) => {
 	const theme = useTheme();
 	const scale = useResponsiveScale();
 	const isUserLoggedIn = useAppSelector(selectIsUserLoggedIn);
-	const managedTags = useAppSelector(selectTagList);
+	const managedTagsByName = useAppSelector(selectTagNameToTagMap);
 	const syncError = useAppSelector(selectSyncError(timesheet.id));
 
 	const [contextMenuVisible, setContextMenuVisible] = useState(false);
@@ -352,9 +391,8 @@ export const TimesheetItem = ({timesheet}: {timesheet: Timesheet}) => {
 						{timesheet.tags && timesheet.tags.length > 0 && (
 							<View style={styles.tagRow}>
 								{timesheet.tags.map((tag, index) => {
-									const managedTag = managedTags.find(
-										(item) =>
-											item.name.toLocaleLowerCase() === tag.toLocaleLowerCase(),
+									const managedTag = managedTagsByName.get(
+										tag.toLocaleLowerCase(),
 									);
 									return (
 										<Chip
@@ -378,7 +416,16 @@ export const TimesheetItem = ({timesheet}: {timesheet: Timesheet}) => {
 							</View>
 						)}
 					</View>
-					<TimesheetDurationDisplay timesheet={timesheet} scale={scale} />
+					{timesheet.begin != null &&
+					timesheet.end == null &&
+					!timesheet.duration ? (
+						<LiveTimesheetDurationDisplay timesheet={timesheet} scale={scale} />
+					) : (
+						<StaticTimesheetDurationDisplay
+							timesheet={timesheet}
+							scale={scale}
+						/>
+					)}
 				</View>
 				{isUserLoggedIn && syncError != null && (
 					<Text

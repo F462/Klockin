@@ -13,7 +13,10 @@ import {
 } from 'react-native-paper';
 
 import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
-import {selectTagList} from 'src/features/tags/context/tagsSelectors';
+import {
+	selectTagList,
+	selectTagNameToTagMap,
+} from 'src/features/tags/context/tagsSelectors';
 import {createTag} from 'src/features/tags/middleware/tagsThunks';
 import {getContrastingTextColor} from 'src/ui/getContrastingTextColor';
 
@@ -59,6 +62,7 @@ export const TimesheetTagsEditor = ({
 	const {t} = useTranslation();
 	const theme = useTheme();
 	const managedTags = useAppSelector(selectTagList);
+	const managedTagsByName = useAppSelector(selectTagNameToTagMap);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [editingIndex, setEditingIndex] = useState<number | undefined>();
 	const [tagName, setTagName] = useState('');
@@ -98,9 +102,7 @@ export const TimesheetTagsEditor = ({
 			),
 	);
 	const getTagColor = (name: string) => {
-		const managedTag = managedTags.find(
-			(tag) => tag.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
-		);
+		const managedTag = managedTagsByName.get(name.toLocaleLowerCase());
 		return managedTag?.color ?? managedTag?.['color-safe'];
 	};
 
@@ -113,9 +115,8 @@ export const TimesheetTagsEditor = ({
 		setSaveError(null);
 		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
-			const existingTag = managedTags.find(
-				(tag) =>
-					tag.name.toLocaleLowerCase() === trimmedTagName.toLocaleLowerCase(),
+			const existingTag = managedTagsByName.get(
+				trimmedTagName.toLocaleLowerCase(),
 			);
 			const savedName = existingTag
 				? existingTag.name

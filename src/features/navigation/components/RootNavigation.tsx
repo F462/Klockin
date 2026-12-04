@@ -53,7 +53,7 @@ const SessionUnlockComponent = () => {
 
 	useEffect(() => {
 		authenticate();
-	});
+	}, [authenticate]);
 
 	return null;
 };
