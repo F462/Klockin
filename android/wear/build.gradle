@@ -24,7 +24,7 @@ android {
         // Keep in sync with `version` in package.json on every release (same
         // convention as `:app`).
         versionCode project.hasProperty('versionCode') ? project.versionCode.toInteger() : 1
-        versionName project.hasProperty('versionName') ? project.versionName : "0.0.1"
+        versionName project.hasProperty('versionName') ? project.versionName : "1.0.0"
 
         // Package name and provider authority of the paired phone app. The
         // `debug` build type overrides both to target the phone app's debug

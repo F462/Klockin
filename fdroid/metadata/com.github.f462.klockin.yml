@@ -15,7 +15,7 @@ License: GPL-3.0-only
 # The (latest) version code and name of the app
 # Keep in sync with android/app/build.gradle and package.json on every release.
 VersionCode: 1
-VersionName: '0.0.1'
+VersionName: '1.0.0'
 
 # The human-readable name of the app
 AppName: Klockin
@@ -81,7 +81,12 @@ Gradle:
           - yarn install --immutable
           - yarn react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dir android/app/src/main/res
         build:
-          - cd android && ./gradlew assembleRelease
+          # Build only the phone app (`:app`). The `:wear` module is a
+          # separate Wear OS APK and is intentionally excluded: building it
+          # would produce a second APK that F-Droid's Gradle plugin could
+          # mistake for the one to sign/publish. The wear app ships on its
+          # own (see `scripts/android.ts` / `yarn android:wear:release`).
+          - cd android && ./gradlew :app:assembleRelease
       # F-Droid signs the resulting APK with its own key; no release keystore
       # is required in the repo (see android/app/build.gradle).
       #
