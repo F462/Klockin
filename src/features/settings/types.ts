@@ -22,7 +22,6 @@ export type AutomaticBackupIntervalDays = 0 | 1 | 7 | 14 | 30;
 export type SettingsState = {
 	appTheme: AppTheme;
 	isDarkOledEnabled: boolean;
-	isBiometricsToUnlockEnabled: boolean;
 	automaticBackupIntervalDays: AutomaticBackupIntervalDays;
 	lastAutomaticBackupAt: number | null;
 	workContractHoursPerDay: WorkContractHours;

@@ -14,11 +14,6 @@ export const selectIsDarkOledEnabled = createSelector(
 	(settings) => settings.isDarkOledEnabled === true,
 );
 
-export const selectIsBiometricsToUnlockEnabled = createSelector(
-	[selectSettingsState],
-	(settings) => settings.isBiometricsToUnlockEnabled,
-);
-
 export const selectAutomaticBackupIntervalDays = createSelector(
 	[selectSettingsState],
 	(settings) => settings.automaticBackupIntervalDays ?? 0,

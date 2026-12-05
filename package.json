@@ -34,7 +34,6 @@
 		"@react-navigation/drawer": "^7.14.5",
 		"@react-navigation/native": "^7.5.2",
 		"@reduxjs/toolkit": "^2.16.0",
-		"@sbaiahmed1/react-native-biometrics": "^0.17.1",
 		"@shopify/flash-list": "^2.3.3",
 		"dayjs": "^1.11.23",
 		"deepmerge": "^4.3.1",

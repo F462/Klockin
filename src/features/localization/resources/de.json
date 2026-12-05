@@ -200,8 +200,6 @@
 	"automaticBackupEveryDays": "Alle {{days}} Tage",
 	"license": "Lizenz",
 	"logout": "Abmelden",
-	"securityTitle": "Sicherheit",
-	"pleaseAuthenticateToContinue": "Bitte authentifizieren Sie sich, um fortzufahren.",
 	"qr": {
 		"cameraPermissionRequired": "Zur Scannung von QR-Codes ist die Kameraberechtigung erforderlich.",
 		"invalidFormat": "Der QR-Code ist keine gültige Kimai-Anmeldeinformation.",
@@ -251,7 +249,6 @@
 	"selectProject": "Projekt auswählen",
 	"specificTime": "Konkrete Zeit",
 	"useCurrentDateTime": "Aktuelles Datum und Uhrzeit verwenden",
-	"useBiometrics": "Biometrie zum Entsperren verwenden",
 	"scanQrCode": "QR-Code scannen",
 	"visible": "Sichtbar",
 	"visibleHelp": "Falls die Einstellung aus ist, wird der Kunde nicht in Auswahlfeldern und Listen angezeigt.",

@@ -7,7 +7,6 @@ import NfcManager, {
 	TagEvent,
 } from 'react-native-nfc-manager';
 
-import {selectIsSessionUnlocked} from 'src/features/appState/context/appStateSelectors';
 import {
 	useAppDispatch,
 	useAppSelector,
@@ -63,7 +62,6 @@ export const NfcIntegration = () => {
 	const {t} = useTranslation();
 	const showAlert = useAppAlert();
 	const dispatch = useAppDispatch();
-	const isSessionUnlocked = useAppSelector(selectIsSessionUnlocked);
 	const isScanning = useAppSelector(selectIsNfcScanning);
 	const reprogrammingTagId = useAppSelector(selectNfcReprogrammingTagId);
 	const isWaitingForTag = isScanning || reprogrammingTagId !== undefined;
@@ -74,11 +72,11 @@ export const NfcIntegration = () => {
 		useState(false);
 
 	useEffect(() => {
-		if (isSessionUnlocked && pendingRegistrationAlert) {
+		if (pendingRegistrationAlert) {
 			showAlert(t('nfc.registeredTitle'), t('nfc.registered'));
 			setPendingRegistrationAlert(false);
 		}
-	}, [isSessionUnlocked, pendingRegistrationAlert, showAlert, t]);
+	}, [pendingRegistrationAlert, showAlert, t]);
 
 	const handleTag = async (
 		tagId: string | undefined,

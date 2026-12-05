@@ -207,7 +207,6 @@
 	"number": "Number",
 	"overtime": "Overtime",
 	"overtimeBasedOnWorkingHours": "Overtime is calculated from your work contract.",
-	"pleaseAuthenticateToContinue": "Please authenticate to continue",
 	"qr": {
 		"cameraPermissionRequired": "Camera permission is required to scan QR codes.",
 		"invalidFormat": "The QR code is not a valid Kimai credential.",
@@ -276,7 +275,6 @@
 		"system": "System",
 		"app": "App"
 	},
-	"securityTitle": "Security",
 	"selectActivity": "Select Activity",
 	"selectCustomer": "Select Customer",
 	"selectProject": "Select Project",
@@ -301,7 +299,6 @@
 	"synchronize": "Synchronize",
 	"entitySyncPending": "Waiting to synchronize",
 	"underTime": "Time remaining",
-	"useBiometrics": "Use biometrics to unlock",
 	"useCurrentDateTime": "Use current date and time",
 	"visible": "Visible",
 	"visibleHelp": "If this is off, the customer will not be shown in selection lists and dropdowns.",

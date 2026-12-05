@@ -1,21 +1,15 @@
-import {exitApp} from '@logicwind/react-native-exit-app';
 import {
 	createDrawerNavigator,
 	DrawerHeaderProps,
 } from '@react-navigation/drawer';
 import {NavigationContainer} from '@react-navigation/native';
-import {simplePrompt} from '@sbaiahmed1/react-native-biometrics';
-import React, {useEffect} from 'react';
-import {useTranslation} from 'react-i18next';
+import React from 'react';
 import {StyleSheet} from 'react-native';
 import BootSplash from 'react-native-bootsplash';
 import {useTheme} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useSelector} from 'react-redux';
 
-import {selectIsSessionUnlocked} from 'src/features/appState/context/appStateSelectors';
-import {userUnlockedSession} from 'src/features/appState/context/appStateSlice';
-import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
 import {
 	selectHasCompletedOnboarding,
 	selectSelectedMode,
@@ -31,28 +25,6 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 });
-
-const SessionUnlockComponent = () => {
-	const {t} = useTranslation();
-	const dispatch = useAppDispatch();
-
-	useEffect(() => {
-		simplePrompt(t('pleaseAuthenticateToContinue'))
-			.then((result) => {
-				if (result.success) {
-					dispatch(userUnlockedSession());
-				} else {
-					exitApp();
-				}
-			})
-			.catch((error) => {
-				console.error('Authentication error:', error);
-				exitApp();
-			});
-	}, [dispatch, t]);
-
-	return null;
-};
 
 const RootDrawer = createDrawerNavigator();
 
@@ -87,36 +59,30 @@ export const RootNavigation = () => {
 
 	const header = (props: DrawerHeaderProps) => <DefaultHeader {...props} />;
 
-	const isSessionUnlocked = useAppSelector(selectIsSessionUnlocked);
-
 	return (
 		<SafeAreaView style={styles.container}>
-			{!isSessionUnlocked ? (
-				<SessionUnlockComponent />
-			) : (
-				<NavigationContainer
-					ref={navigationRef}
-					theme={theme}
-					linking={linking}
-					onReady={() => {
-						BootSplash.hide().catch(console.error);
-					}}>
-					<RootDrawer.Navigator
-						initialRouteName={initialRouteName}
-						backBehavior="history"
-						screenOptions={{header}}
-						drawerContent={DefaultDrawerContent}>
-						{screens.map((screen) => (
-							<RootDrawer.Screen
-								key={screen.name}
-								name={screen.name}
-								component={screen.component}
-								options={screen.options}
-							/>
-						))}
-					</RootDrawer.Navigator>
-				</NavigationContainer>
-			)}
+			<NavigationContainer
+				ref={navigationRef}
+				theme={theme}
+				linking={linking}
+				onReady={() => {
+					BootSplash.hide().catch(console.error);
+				}}>
+				<RootDrawer.Navigator
+					initialRouteName={initialRouteName}
+					backBehavior="history"
+					screenOptions={{header}}
+					drawerContent={DefaultDrawerContent}>
+					{screens.map((screen) => (
+						<RootDrawer.Screen
+							key={screen.name}
+							name={screen.name}
+							component={screen.component}
+							options={screen.options}
+						/>
+					))}
+				</RootDrawer.Navigator>
+			</NavigationContainer>
 		</SafeAreaView>
 	);
 };
