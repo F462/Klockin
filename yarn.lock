@@ -4036,20 +4036,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sbaiahmed1/react-native-biometrics@npm:^0.17.1":
-  version: 0.17.1
-  resolution: "@sbaiahmed1/react-native-biometrics@npm:0.17.1"
-  peerDependencies:
-    expo: ">=52.0.0"
-    react: "*"
-    react-native: "*"
-  peerDependenciesMeta:
-    expo:
-      optional: true
-  checksum: 10c0/eccb8a8272d6ca3e932ef0aa14ed29b28dd55d38ecab79905fae38ae5d78b444481eab7fc62d13879ac1a033d75ab8b632beed8fcc7b1e16f296e7c94496ba52
-  languageName: node
-  linkType: hard
-
 "@shopify/flash-list@npm:^2.3.3":
   version: 2.3.3
   resolution: "@shopify/flash-list@npm:2.3.3"
@@ -9844,7 +9830,6 @@ __metadata:
     "@react-navigation/drawer": "npm:^7.14.5"
     "@react-navigation/native": "npm:^7.5.2"
     "@reduxjs/toolkit": "npm:^2.16.0"
-    "@sbaiahmed1/react-native-biometrics": "npm:^0.17.1"
     "@shopify/flash-list": "npm:^2.3.3"
     "@testing-library/react-native": "npm:^13.3.3"
     "@types/jest": "npm:^30.0.0"

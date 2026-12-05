@@ -4,7 +4,7 @@
  * Basic smoke test for the Klockin app.
  *
  * The app has a fairly involved startup flow (session locker, onboarding
- * warning, optional biometrics), so this first spec simply boots the app and
+ * warning), so this first spec simply boots the app and
  * asserts that it becomes idle without crashing. Use this as a starting point
  * for more detailed E2E scenarios.
  *

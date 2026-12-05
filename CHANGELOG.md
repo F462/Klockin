@@ -18,5 +18,5 @@ Keep each section to short, user-facing bullet points (no internal details).
 - Initial F-Droid release of Klockin
 - One-tap timesheet start/stop for Kimai, offline-first with delayed sync
 - Home-screen widget + active timesheet notification (pause/resume/stop)
-- Start timesheets via NFC tag, QR code, or biometric unlock
+- Start timesheets via NFC tag or QR code
 - Wear OS companion app (shipped as a separate listing)

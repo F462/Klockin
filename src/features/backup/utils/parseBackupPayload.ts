@@ -119,10 +119,6 @@ const normalizeSettings = (value: unknown): unknown => {
 			typeof value.isDarkOledEnabled === 'boolean'
 				? value.isDarkOledEnabled
 				: isLegacyDarkOled,
-		isBiometricsToUnlockEnabled:
-			typeof value.isBiometricsToUnlockEnabled === 'boolean'
-				? value.isBiometricsToUnlockEnabled
-				: false,
 		automaticBackupIntervalDays: [0, 1, 7, 14, 30].includes(
 			value.automaticBackupIntervalDays as number,
 		)
@@ -266,7 +262,6 @@ const normalizeBackupData = (value: unknown): BackupData | undefined => {
 	const timesheetIdTable = normalizeNumberMap(timesheets.timesheetIdTable);
 
 	if (
-		typeof settings.isBiometricsToUnlockEnabled !== 'boolean' ||
 		(settings.lastAutomaticBackupAt !== null &&
 			typeof settings.lastAutomaticBackupAt !== 'number') ||
 		typeof settings.workContractHoursSyncPending !== 'boolean' ||

@@ -41,7 +41,6 @@ The sections below reflect the capabilities implemented in the current codebase.
 - **Log in** with a Kimai server URL and API token.
 - **QR-code login** — scan a Kimai QR code to fill in the credentials automatically (FOSS `react-native-nitro-zxing`, no Google/ML Kit).
 - **Quick token creation** — jump straight to the "create API token" page in your Kimai web UI.
-- **Optional app lock** — protect the app with a biometric (fingerprint or face).
 
 ### Offline mode & synchronization
 
@@ -78,7 +77,6 @@ The sections below reflect the capabilities implemented in the current codebase.
 - **Android** and **iOS** (React Native).
 - Optional hardware features, all declared **not required**:
   - **NFC** — for tap-to-track.
-  - **Biometrics** — for the app lock.
   - **Camera** — for QR-code login.
 - The iOS home-screen widget requires **iOS 17 or later**.
 

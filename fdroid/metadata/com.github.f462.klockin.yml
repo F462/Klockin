@@ -25,7 +25,7 @@ Changelog:
   - Initial F-Droid release of Klockin
   - One-tap timesheet start/stop for Kimai, offline-first with delayed sync
   - Home-screen widget + active timesheet notification (pause/resume/stop)
-  - Start timesheets via NFC tag, QR code, or biometric unlock
+  - Start timesheets via NFC tag or QR code
   - Wear OS companion app (shipped as a separate listing)
 
 # The human-readable name of the app
@@ -57,8 +57,6 @@ IconUrl: 'https://raw.githubusercontent.com/F462/Klockin/main/fastlane/metadata/
 Permissions:
   INTERNET: Sync timesheets with your Kimai server
   CAMERA: Scan QR codes to log in
-  USE_FINGERPRINT: Unlock the app with a fingerprint
-  USE_BIOMETRIC: Unlock the app with a biometric (face/fingerprint)
   NFC: Start/stop timesheets by tapping an NFC tag
   FOREGROUND_SERVICE: Keep an ongoing notification for the active timesheet
   FOREGROUND_SERVICE_SPECIAL_USE: Keep an ongoing notification for the active timesheet

@@ -1,5 +1,4 @@
 import {Picker} from '@react-native-picker/picker';
-import {simplePrompt} from '@sbaiahmed1/react-native-biometrics';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, Platform, ScrollView, StyleSheet} from 'react-native';
@@ -21,13 +20,11 @@ import {BaseScreen} from 'src/ui/BaseScreen';
 import {
 	selectAppTheme,
 	selectAutomaticBackupIntervalDays,
-	selectIsBiometricsToUnlockEnabled,
 	selectIsDarkOledEnabled,
 } from '../context/settingsSelectors';
 import {
 	appThemeSet,
 	automaticBackupIntervalDaysSet,
-	biometricsToUnlockEnabledStateSet,
 	darkOledEnabledSet,
 } from '../context/settingsSlice';
 import {AppTheme, AutomaticBackupIntervalDays} from '../types';
@@ -116,55 +113,6 @@ const DisplaySection = () => {
 				right={ThemeSelection}
 			/>
 			<DarkOledItem />
-		</List.Section>
-	);
-};
-
-const FingerprintIcon = () => <List.Icon icon="fingerprint" />;
-const BiometricsSwitch = () => {
-	const {t} = useTranslation();
-	const dispatch = useAppDispatch();
-
-	const isBiometricsToUnlockEnabled = useAppSelector(
-		selectIsBiometricsToUnlockEnabled,
-	);
-	const setBiometricsEnabledState = (newValue: boolean) => {
-		if (newValue) {
-			simplePrompt(t('pleaseAuthenticateToContinue'))
-				.then((result) => {
-					if (result.success) {
-						dispatch(biometricsToUnlockEnabledStateSet(true));
-					}
-				})
-				.catch((error) => console.error('Authentication error:', error));
-		} else {
-			dispatch(biometricsToUnlockEnabledStateSet(false));
-		}
-	};
-
-	return (
-		<Switch
-			value={isBiometricsToUnlockEnabled}
-			onValueChange={setBiometricsEnabledState}
-		/>
-	);
-};
-const BiometricsItem = () => {
-	const {t} = useTranslation();
-	return (
-		<List.Item
-			title={t('useBiometrics')}
-			left={FingerprintIcon}
-			right={BiometricsSwitch}
-		/>
-	);
-};
-const SecuritySection = () => {
-	const {t} = useTranslation();
-	return (
-		<List.Section>
-			<List.Subheader>{t('securityTitle')}</List.Subheader>
-			<BiometricsItem />
 		</List.Section>
 	);
 };
@@ -414,7 +362,6 @@ export const SettingsScreen = () => {
 				<DisplaySection />
 				<WorkingTimeSection />
 				<NotificationSettingsItem />
-				<SecuritySection />
 				<DataSection />
 			</ScrollView>
 		</BaseScreen>

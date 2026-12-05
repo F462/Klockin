@@ -22,7 +22,6 @@ const DEFAULT_WORK_CONTRACT_HOURS: WorkContractHours = {
 const initialState: SettingsState = {
 	appTheme: AppTheme.SYSTEM,
 	isDarkOledEnabled: false,
-	isBiometricsToUnlockEnabled: false,
 	automaticBackupIntervalDays: 0,
 	lastAutomaticBackupAt: null,
 	workContractHoursPerDay: DEFAULT_WORK_CONTRACT_HOURS,
@@ -44,12 +43,6 @@ const settingsSlice = createSlice({
 			{payload: isDarkOledEnabled}: PayloadAction<boolean>,
 		) => {
 			state.isDarkOledEnabled = isDarkOledEnabled;
-		},
-		biometricsToUnlockEnabledStateSet: (
-			state,
-			{payload: biometricsEnabled}: PayloadAction<boolean>,
-		) => {
-			state.isBiometricsToUnlockEnabled = biometricsEnabled;
 		},
 		automaticBackupIntervalDaysSet: (
 			state,
@@ -148,7 +141,6 @@ const settingsSlice = createSlice({
 export const {
 	appThemeSet,
 	darkOledEnabledSet,
-	biometricsToUnlockEnabledStateSet,
 	automaticBackupIntervalDaysSet,
 	automaticBackupCompleted,
 	workContractHoursPerDaySet,

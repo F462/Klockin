@@ -11,14 +11,7 @@ const initialState: AppStateState = {};
 const appStateSlice = createSlice({
 	name: 'appState',
 	initialState,
-	reducers: {
-		userUnlockedSession: (state) => {
-			state.isSessionUnlocked = true;
-		},
-		sessionLocked: (state) => {
-			state.isSessionUnlocked = false;
-		},
-	},
+	reducers: {},
 	extraReducers: (builder) => {
 		builder
 			.addCase(loginUser.pending, (state) => {
@@ -39,6 +32,5 @@ const appStateSlice = createSlice({
 	},
 });
 
-export const {userUnlockedSession, sessionLocked} = appStateSlice.actions;
 export const appBecameActive = createAction('appState/appBecameActive');
 export const appStateReducer = appStateSlice.reducer;

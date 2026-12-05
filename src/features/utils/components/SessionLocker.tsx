@@ -1,10 +1,7 @@
 import {useEffect} from 'react';
 import {AppState} from 'react-native';
 
-import {
-	appBecameActive,
-	sessionLocked,
-} from 'src/features/appState/context/appStateSlice';
+import {appBecameActive} from 'src/features/appState/context/appStateSlice';
 import {useAppDispatch} from 'src/features/data/context/store';
 
 export const SessionLocker = () => {
@@ -16,9 +13,7 @@ export const SessionLocker = () => {
 		}
 
 		const subscription = AppState.addEventListener('change', (nextAppState) => {
-			if (nextAppState === 'background') {
-				dispatch(sessionLocked());
-			} else if (nextAppState === 'active') {
+			if (nextAppState === 'active') {
 				dispatch(appBecameActive());
 			}
 		});
