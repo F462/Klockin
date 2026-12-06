@@ -6,6 +6,10 @@
   <uses-permission android:name="android.permission.NFC" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
   <uses-feature
     android:name="android.hardware.camera"
     android:required="false" />
@@ -88,5 +92,9 @@
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
         android:value="Ongoing timesheet tracking timer notification" />
     </service>
+    <service
+      android:name=".WearBridgeService"
+      android:foregroundServiceType="connectedDevice"
+      android:exported="false" />
   </application>
 </manifest>

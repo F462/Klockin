@@ -1,5 +1,9 @@
 package com.github.f462.klockin.wear
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,36 +14,80 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.util.Calendar
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val REFRESH_INTERVAL_MS = 5_000L
 
 /**
- * Single-screen companion UI: shows the active timesheet state (polled from
- * the phone app) and offers start / pause / resume / stop controls.
+ * Single-screen companion UI: shows the active timesheet state (streamed from
+ * the phone app over Bluetooth RFCOMM) and offers start / pause / resume / stop
+ * controls.
  */
 @Composable
 fun WearApp() {
   val context = LocalContext.current
-  var state by remember { mutableStateOf(WearClient.readState(context)) }
+  val scope = rememberCoroutineScope()
+  val uiState by WearClient.uiState.collectAsState()
+  var connectionTrigger by remember { mutableStateOf(0) }
 
-  val refreshState = { state = WearClient.readState(context) }
+  val permissionLauncher = rememberLauncherForActivityResult(
+    ActivityResultContracts.RequestPermission(),
+  ) { granted ->
+    if (granted) {
+      connectionTrigger++
+    }
+  }
+
+  val requestBluetoothPermission = {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+    }
+  }
+
+  LaunchedEffect(Unit) {
+    if (!WearClient.hasBluetoothPermission(context)) {
+      requestBluetoothPermission()
+    }
+  }
+
+  LaunchedEffect(connectionTrigger) {
+    WearClient.observePhone(context)
+  }
 
   LaunchedEffect(Unit) {
     while (true) {
-      refreshState()
       delay(REFRESH_INTERVAL_MS)
+      WearClient.requestRefresh()
+    }
+  }
+
+  DisposableEffect(Unit) {
+    onDispose {
+      WearClient.disconnect()
+    }
+  }
+
+  var now by remember { mutableStateOf(System.currentTimeMillis()) }
+  LaunchedEffect(Unit) {
+    while (true) {
+      now = System.currentTimeMillis()
+      delay(1_000L)
     }
   }
 
@@ -58,30 +106,25 @@ fun WearApp() {
         stringResource(R.string.app_name),
         style = MaterialTheme.typography.labelLarge,
       )
-      LiveTimeText()
+      LiveTimeText(now = now)
     }
 
-    StateContent(state = state) { action ->
-      WearClient.sendCommand(context, action)
-      // Refresh right away instead of waiting for the next poll tick. The
-      // phone app updates its snapshot after processing the command.
-      refreshState()
-    }
+    StateContent(
+      uiState = uiState,
+      now = now,
+      onRequestPermission = requestBluetoothPermission,
+      onCommand = { action ->
+        scope.launch {
+          WearClient.sendCommand(action)
+        }
+      },
+    )
   }
 }
 
 /** Ticking clock, updated once a second (stand-in for Wear's TimeText). */
 @Composable
-private fun LiveTimeText() {
-  var now by remember { mutableStateOf(System.currentTimeMillis()) }
-
-  LaunchedEffect(Unit) {
-    while (true) {
-      now = System.currentTimeMillis()
-      delay(1_000L)
-    }
-  }
-
+private fun LiveTimeText(now: Long) {
   val time = remember(now) {
     val calendar = Calendar.getInstance().apply { timeInMillis = now }
     "%02d:%02d".format(
@@ -94,24 +137,66 @@ private fun LiveTimeText() {
 
 @Composable
 private fun StateContent(
-  state: WearClient.State?,
+  uiState: WearClient.UiState,
+  now: Long,
+  onRequestPermission: () -> Unit,
   onCommand: (String) -> Unit,
 ) {
-  val now = System.currentTimeMillis()
-
   Column(
     modifier = Modifier.fillMaxWidth(),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
+    val state = uiState.state
     if (state == null) {
-      Text(
-        text = stringResource(R.string.phone_unreachable),
-        color = MaterialTheme.colorScheme.error,
-      )
-      Text(
-        text = stringResource(R.string.phone_unreachable_hint),
-        style = MaterialTheme.typography.bodySmall,
-      )
+      when (uiState.status) {
+        WearClient.ConnectionStatus.PERMISSION_REQUIRED -> {
+          Text(
+            text = stringResource(R.string.permission_required),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+          )
+          Button(
+            onClick = onRequestPermission,
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(top = 8.dp),
+          ) {
+            Text(stringResource(R.string.grant_permission))
+          }
+        }
+        WearClient.ConnectionStatus.BLUETOOTH_OFF -> {
+          Text(
+            text = stringResource(R.string.bluetooth_off),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+          )
+          Text(
+            text = stringResource(R.string.bluetooth_off_hint),
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+          )
+        }
+        WearClient.ConnectionStatus.CONNECTING -> {
+          Text(
+            text = stringResource(R.string.connecting),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+          )
+        }
+        WearClient.ConnectionStatus.PHONE_UNREACHABLE,
+        WearClient.ConnectionStatus.CONNECTED -> {
+          Text(
+            text = stringResource(R.string.phone_unreachable),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+          )
+          Text(
+            text = stringResource(R.string.phone_unreachable_hint),
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
       return
     }
 

@@ -77,6 +77,7 @@ class WearStateProvider : ContentProvider() {
         @Suppress("DEPRECATION")
         context.contentResolver.notifyChange(STATE_URI, null, false)
       }
+      WearBridgeService.broadcastState(context)
     }
 
     /**

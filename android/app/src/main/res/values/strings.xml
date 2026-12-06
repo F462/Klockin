@@ -4,4 +4,6 @@
     <string name="widget_toggle_timesheet">Start or stop timesheet</string>
     <string name="widget_open_app">Open active timesheet</string>
     <string name="widget_clock_label">Klockin Time</string>
+    <string name="wear_bridge_channel_name">Wear OS companion</string>
+    <string name="wear_bridge_notification_title">Wear OS companion active</string>
 </resources>
