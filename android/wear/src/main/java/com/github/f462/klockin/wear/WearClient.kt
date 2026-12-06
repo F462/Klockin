@@ -60,6 +60,8 @@ object WearClient {
     val workedSeconds: Int,
     val workdaySeconds: Int,
     val snapshotAt: Long,
+    val projectName: String = "",
+    val activityName: String = "",
   )
 
   data class UiState(
@@ -192,6 +194,8 @@ object WearClient {
         workedSeconds = stateJson.optInt("workedSeconds", 0).coerceAtLeast(0),
         workdaySeconds = stateJson.optInt("workdaySeconds", 0).coerceAtLeast(0),
         snapshotAt = stateJson.optLong("snapshotAt", 0L),
+        projectName = stateJson.optString("projectName", "").trim(),
+        activityName = stateJson.optString("activityName", "").trim(),
       )
       _uiState.value = UiState(ConnectionStatus.CONNECTED, state)
     }

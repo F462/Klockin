@@ -4,6 +4,7 @@
   <string name="status_running">Running</string>
   <string name="status_paused">Paused</string>
   <string name="status_stopped">Not running</string>
+  <string name="no_project">No project</string>
   <string name="today_total">Today: %1$s</string>
   <string name="day_target">Target: %1$s</string>
   <string name="start">Start</string>

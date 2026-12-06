@@ -70,6 +70,10 @@ class WidgetBridgeModule(context: ReactApplicationContext) : ReactContextBaseJav
     if (state.hasKey("workdaySeconds")) {
       editor.putInt("workdaySeconds", state.getInt("workdaySeconds"))
     }
+    // Always (re)write the names so a stale value is cleared when the active
+    // timesheet has no project or activity.
+    editor.putString("projectName", state.getString("projectName") ?: "")
+    editor.putString("activityName", state.getString("activityName") ?: "")
     if (state.hasKey("channelName")) {
       editor.putString("channelName", state.getString("channelName"))
     }

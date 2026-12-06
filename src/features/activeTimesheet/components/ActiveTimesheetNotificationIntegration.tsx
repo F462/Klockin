@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import {useEffect} from 'react';
 import {NativeModules, Platform} from 'react-native';
 
+import {selectActivityName} from 'src/features/activities/context/activitiesSelectors';
 import {
 	RootState,
 	store,
@@ -12,6 +13,7 @@ import {
 	getWorkContractHoursForDate,
 	getWorkingHoursInSeconds,
 } from 'src/features/overview/utils/overviewUtils';
+import {selectProjectName} from 'src/features/projects/context/projectsSelectors';
 import {selectWorkContractHoursPerDay} from 'src/features/settings/context/settingsSelectors';
 import {
 	selectActiveTimesheet,
@@ -26,6 +28,8 @@ export type ActiveTimesheetNotificationState = {
 	workedSeconds: number;
 	workdaySeconds: number;
 	snapshotAt: number;
+	projectName?: string;
+	activityName?: string;
 	channelName: string;
 	title: string;
 	pausedTitle: string;
@@ -60,6 +64,14 @@ export const syncActiveTimesheetNotification = (
 		selectWorkContractHoursPerDay(state),
 		now,
 	);
+	const projectName =
+		activeTimesheet?.project != null
+			? selectProjectName(activeTimesheet.project)(state)
+			: undefined;
+	const activityName =
+		activeTimesheet?.activity != null
+			? selectActivityName(activeTimesheet.activity)(state)
+			: undefined;
 
 	widgetBridge?.updateActiveTimesheetNotification?.({
 		active: activeTimesheet !== undefined,
@@ -70,6 +82,8 @@ export const syncActiveTimesheetNotification = (
 		workedSeconds: Math.max(0, Math.floor(workedSeconds)),
 		workdaySeconds: Math.max(0, Math.round(workdayHours * 3600)),
 		snapshotAt: Date.now(),
+		projectName,
+		activityName,
 		channelName: i18n.t('activeTimesheetChannel'),
 		title: i18n.t('activeTimesheetNotificationTitle'),
 		pausedTitle: i18n.t('activeTimesheetNotificationPausedTitle'),
@@ -90,6 +104,16 @@ export const ActiveTimesheetNotificationIntegration = () => {
 		selectTimesheetListOfCurrentDay,
 	);
 	const workContractHoursPerDay = useAppSelector(selectWorkContractHoursPerDay);
+	const projectName = useAppSelector((state) =>
+		activeTimesheet?.project != null
+			? selectProjectName(activeTimesheet.project)(state)
+			: undefined,
+	);
+	const activityName = useAppSelector((state) =>
+		activeTimesheet?.activity != null
+			? selectActivityName(activeTimesheet.activity)(state)
+			: undefined,
+	);
 
 	useEffect(() => {
 		syncActiveTimesheetNotification(store.getState());
@@ -98,6 +122,8 @@ export const ActiveTimesheetNotificationIntegration = () => {
 		isNotificationPaused,
 		timesheetsOfCurrentDay,
 		workContractHoursPerDay,
+		projectName,
+		activityName,
 	]);
 
 	return null;

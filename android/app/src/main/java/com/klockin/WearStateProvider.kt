@@ -110,6 +110,8 @@ class WearStateProvider : ContentProvider() {
         )
         put("workdaySeconds", notification.getInt("workdaySeconds", 0).coerceAtLeast(0))
         put("snapshotAt", notification.getLong("snapshotAt", widget.getLong("snapshotAt", 0L)))
+        put("projectName", notification.getString("projectName", "").orEmpty())
+        put("activityName", notification.getString("activityName", "").orEmpty())
       }.toString()
     }
   }
