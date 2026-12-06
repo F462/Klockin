@@ -102,7 +102,9 @@ yarn android:wear            # == ./gradlew -PincludeWear=true :wear:assembleDeb
 yarn android:wear:release    # == ./gradlew -PincludeWear=true :wear:assembleRelease
 ```
 
-(The `INCLUDE_WEAR=true` environment variable is equivalent to `-PincludeWear=true`.)
+(The `INCLUDE_WEAR=true` environment variable is equivalent to `-PincludeWear=true`.
+Invocations that explicitly target a `:wear` task — e.g. `./gradlew :wear:assembleRelease` —
+also include the module automatically, so CI doesn't need to pass the flag.)
 
 > **Pitfall:** keep `package.json` **free of JSON comments** —
 > react-native-reanimated's Gradle build parses it with Groovy's

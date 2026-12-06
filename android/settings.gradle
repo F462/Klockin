@@ -87,12 +87,22 @@ include ':app'
 //   cd android && ./gradlew -PincludeWear :wear:assembleDebug
 //   INCLUDE_WEAR=true ./gradlew assembleDebug
 // (`yarn android:wear` / `yarn android:wear:release` already pass the flag.)
+//
+// Invocations that explicitly target a `:wear` task (e.g.
+// `./gradlew :wear:assembleRelease`, as used by the release CI) also
+// auto-include the module, so external pipelines don't need to know about the
+// flag. Plain aggregate builds (`assembleRelease`) never target `:wear` and
+// therefore keep the phone-app build scope unchanged.
 def includeWearFlag = {
     def v = [System.getenv('INCLUDE_WEAR'),
              startParameter.projectProperties.get('includeWear')]
     v.any { it != null && it.toString().toLowerCase() in ['true', '1', 'yes'] }
 }()
-if (includeWearFlag) {
+def wearTaskRequested = startParameter.taskNames.any {
+    def t = it.startsWith(':') ? it.substring(1) : it
+    t == 'wear' || t.startsWith('wear:')
+}
+if (includeWearFlag || wearTaskRequested) {
     include ':wear'
 }
 
