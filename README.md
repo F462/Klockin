@@ -69,7 +69,7 @@ The sections below reflect the capabilities implemented in the current codebase.
 ### Preferences & utilities
 
 - **Theming** — system / light / dark, plus a dark-OLED variant.
-- **Localization** — German and English (architecture is i18next-based, so more languages can be added).
+- **Localization** — 25 languages: Catalan, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Croatian, Hungarian, Indonesian, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Simplified Chinese, Spanish, Swedish, Thai, Turkish, Ukrainian, and Vietnamese (i18next-based; the device language is detected automatically).
 - **Log export** — export app logs from the About screen to help with support.
 
 ## Platform requirements
