@@ -37,6 +37,18 @@ const linking = {
 	},
 };
 
+/**
+ * Deep links (e.g. the `klockin://active-timesheet` link that the home-screen
+ * widget uses to open the app) would otherwise land the user directly on the
+ * linked screen, bypassing the online/offline setup wizard on a fresh install.
+ * Until onboarding has been completed, linking must stay disabled so the
+ * onboarding-derived initial route is used instead.
+ */
+const onboardingLinking = {
+	...linking,
+	enabled: false,
+};
+
 const useInitialRouteName = () => {
 	const selectedMode = useSelector(selectSelectedMode);
 	const hasCompletedOnboarding = useSelector(selectHasCompletedOnboarding);
@@ -55,6 +67,7 @@ const useInitialRouteName = () => {
 
 export const RootNavigation = () => {
 	const initialRouteName: keyof ScreenParameters = useInitialRouteName();
+	const hasCompletedOnboarding = useSelector(selectHasCompletedOnboarding);
 	const theme = useTheme<any>();
 
 	const header = (props: DrawerHeaderProps) => <DefaultHeader {...props} />;
@@ -64,7 +77,7 @@ export const RootNavigation = () => {
 			<NavigationContainer
 				ref={navigationRef}
 				theme={theme}
-				linking={linking}
+				linking={hasCompletedOnboarding ? linking : onboardingLinking}
 				onReady={() => {
 					BootSplash.hide().catch(console.error);
 				}}>
