@@ -10,7 +10,7 @@ GitRepo: 'https://github.com/F462/Klockin'
 GitSubmodule: ''
 
 # The license of the application
-License: GPL-3.0-only
+License: Apache-2.0
 
 # The (latest) version code and name of the app
 # Keep in sync with the -PversionCode/-PversionName in the build command

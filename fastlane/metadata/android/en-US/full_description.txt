@@ -10,4 +10,4 @@ Features:
 - Home-screen widget showing today's worked duration, plus a one-tap toggle for the active timesheet
 - Keep a local record of your data and export a full backup at any time
 
-Klockin is free and open-source software, licensed under the GNU GPL v3.
+Klockin is free and open-source software, licensed under the Apache License 2.0.

@@ -6,7 +6,7 @@ Klockin is a native time-tracking companion for [Kimai](https://github.com/kimai
 
 > :warning: Klockin has **not** been published to the app stores yet and is still **under active development**. Distribution (F-Droid) is being prepared — see [Releasing](#releasing--distribution).
 
-![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)
+![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Platforms: Android · iOS](https://img.shields.io/badge/platforms-Android%20%C2%B7%20iOS-green)
 
 ## Feature scope
@@ -157,4 +157,4 @@ You want to contribute? The best way is to open an issue. Thanks for helping mak
 
 ## License
 
-Klockin is licensed under the **GNU General Public License v3.0 only** (GPL-3.0-only). See the [LICENSE](LICENSE) file for details.
+Klockin is licensed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for details.

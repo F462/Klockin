@@ -1,7 +1,7 @@
 {
 	"name": "klockin",
 	"version": "1.0.0",
-	"license": "GPL-3.0-only",
+	"license": "Apache-2.0",
 	"private": true,
 	"scripts": {
 		"postinstall": "yarn licenses generate-disclaimer -A -r -o src/assets/license.txt",
