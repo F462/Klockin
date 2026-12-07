@@ -14,6 +14,10 @@ const onboardingSlice = createSlice({
 		notificationPermissionSkipped: (state) => {
 			state.hasSkippedNotificationPermission = true;
 		},
+		permissionsCompleted: (state) => {
+			state.hasSkippedNotificationPermission = true;
+			state.hasSkippedBluetoothPermission = true;
+		},
 		selectedModeChanged: (state, {payload}: {payload: OnboardingMode}) => {
 			state.selectedMode = payload;
 		},
@@ -26,6 +30,7 @@ const onboardingSlice = createSlice({
 export const {
 	developmentWarningShown,
 	notificationPermissionSkipped,
+	permissionsCompleted,
 	selectedModeChanged,
 	onboardingCompleted,
 } = onboardingSlice.actions;

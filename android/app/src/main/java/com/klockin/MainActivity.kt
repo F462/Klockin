@@ -5,37 +5,36 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
-import android.Manifest
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
 import com.zoontek.rnbootsplash.RNBootSplash
 
 class MainActivity : ReactActivity() {
-  private val bluetoothPermissionLauncher =
-    registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-      if (granted) {
-        WearBridgeService.startIfPermitted(this)
-      }
-    }
-
   override fun onCreate(savedInstanceState: Bundle?) {
     RNBootSplash.init(this, R.style.BootTheme)
     super.onCreate(null)
-    ensureWearBridgeStarted()
-  }
-
-  private fun ensureWearBridgeStarted() {
+    // Only start the Wear bridge if the permission was already granted; the
+    // onboarding screen in JS explains the permission and triggers the system
+    // prompt via the BluetoothPermission native module.
     if (WearBridgeService.hasBluetoothPermission(this)) {
       WearBridgeService.startIfPermitted(this)
-    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
     }
   }
 
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
+  }
+
+  override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array<out String>,
+    grantResults: IntArray,
+  ) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == BluetoothPermissionModule.REQUEST_BLUETOOTH_CONNECT) {
+      val granted = grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED
+      BluetoothPermissionModule.notifyPermissionResult(granted)
+    }
   }
 
   /**

@@ -14,6 +14,11 @@ export const selectHasSkippedNotificationPermission = createSelector(
 	(onboardingState) => onboardingState.hasSkippedNotificationPermission,
 );
 
+export const selectHasSkippedBluetoothPermission = createSelector(
+	[selectOnboardingState],
+	(onboardingState) => onboardingState.hasSkippedBluetoothPermission,
+);
+
 export const selectSelectedMode = createSelector(
 	[selectOnboardingState],
 	(onboardingState) => onboardingState.selectedMode,

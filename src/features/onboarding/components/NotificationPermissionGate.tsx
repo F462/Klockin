@@ -7,8 +7,15 @@ import {Button, Icon, Text, useTheme} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
-import {selectHasSkippedNotificationPermission} from 'src/features/onboarding/context/onboardingSelectors';
-import {notificationPermissionSkipped} from 'src/features/onboarding/context/onboardingSlice';
+import {
+	selectHasSkippedBluetoothPermission,
+	selectHasSkippedNotificationPermission,
+} from 'src/features/onboarding/context/onboardingSelectors';
+import {permissionsCompleted} from 'src/features/onboarding/context/onboardingSlice';
+import {
+	hasBluetoothPermission,
+	requestBluetoothPermission,
+} from 'src/features/onboarding/utils/bluetoothPermission';
 
 const styles = StyleSheet.create({
 	container: {
@@ -29,8 +36,14 @@ const styles = StyleSheet.create({
 		marginBottom: 16,
 		textAlign: 'center',
 	},
-	message: {
+	section: {
 		marginBottom: 24,
+	},
+	sectionTitle: {
+		marginBottom: 8,
+		textAlign: 'center',
+	},
+	sectionMessage: {
 		textAlign: 'center',
 	},
 	button: {
@@ -40,6 +53,26 @@ const styles = StyleSheet.create({
 
 type Props = React.PropsWithChildren;
 
+type NotificationStatus = 'granted' | 'undetermined' | 'denied' | 'unknown';
+type BluetoothStatus = NotificationStatus;
+
+const toNotificationStatus = (
+	authorizationStatus: AuthorizationStatus,
+): NotificationStatus => {
+	if (authorizationStatus === AuthorizationStatus.AUTHORIZED) {
+		return 'granted';
+	}
+	if (authorizationStatus === AuthorizationStatus.DENIED) {
+		return 'denied';
+	}
+	return 'undetermined';
+};
+
+/**
+ * Explains and requests the runtime permissions the app needs on Android
+ * (notifications and the Bluetooth permission for the Wear OS companion app)
+ * on a single screen before the app content is shown.
+ */
 export const NotificationPermissionGate = ({children}: Props) => {
 	const {t} = useTranslation();
 	const theme = useTheme();
@@ -47,14 +80,18 @@ export const NotificationPermissionGate = ({children}: Props) => {
 	const hasSkippedNotificationPermission = useAppSelector(
 		selectHasSkippedNotificationPermission,
 	);
-	const [isPermissionGranted, setIsPermissionGranted] = useState<
-		boolean | null
-	>(null);
-	const [hasAttemptedPermission, setHasAttemptedPermission] = useState(false);
+	const hasSkippedBluetoothPermission = useAppSelector(
+		selectHasSkippedBluetoothPermission,
+	);
+	const [notificationStatus, setNotificationStatus] = useState<
+		NotificationStatus | 'unknown'
+	>('unknown');
+	const [bluetoothStatus, setBluetoothStatus] =
+		useState<BluetoothStatus>('undetermined');
 	const [isRequesting, setIsRequesting] = useState(false);
 
 	useEffect(() => {
-		if (Platform.OS !== 'android' || hasSkippedNotificationPermission) {
+		if (Platform.OS !== 'android') {
 			return;
 		}
 
@@ -65,59 +102,100 @@ export const NotificationPermissionGate = ({children}: Props) => {
 				if (!isCurrent) {
 					return;
 				}
-
-				const isGranted =
-					authorizationStatus === AuthorizationStatus.AUTHORIZED;
-				setIsPermissionGranted(isGranted);
-				setHasAttemptedPermission(
-					authorizationStatus === AuthorizationStatus.DENIED,
-				);
-				if (!isGranted) {
-					BootSplash.hide().catch(console.error);
-				}
+				setNotificationStatus(toNotificationStatus(authorizationStatus));
 			})
 			.catch((error) => {
 				console.warn('Unable to check notification permission:', error);
 				if (isCurrent) {
-					setIsPermissionGranted(false);
-					setHasAttemptedPermission(true);
-					BootSplash.hide().catch(console.error);
+					setNotificationStatus('denied');
+				}
+			});
+
+		hasBluetoothPermission()
+			.then((granted) => {
+				if (isCurrent) {
+					setBluetoothStatus(granted ? 'granted' : 'undetermined');
+				}
+			})
+			.catch((error) => {
+				console.warn('Unable to check Bluetooth permission:', error);
+				if (isCurrent) {
+					setBluetoothStatus('undetermined');
 				}
 			});
 
 		return () => {
 			isCurrent = false;
 		};
-	}, [hasSkippedNotificationPermission]);
+	}, [hasSkippedNotificationPermission, hasSkippedBluetoothPermission]);
 
-	if (
-		Platform.OS !== 'android' ||
-		isPermissionGranted ||
-		hasSkippedNotificationPermission
-	) {
-		return <>{children}</>;
-	}
+	const isNotificationHandled =
+		notificationStatus === 'granted' || hasSkippedNotificationPermission;
+	const isBluetoothHandled =
+		bluetoothStatus === 'granted' || hasSkippedBluetoothPermission;
+	const showGate =
+		Platform.OS === 'android' &&
+		(!isNotificationHandled || !isBluetoothHandled);
 
-	if (isPermissionGranted === null) {
-		return null;
-	}
+	// The bootsplash is only hidden once the navigation is ready (see
+	// RootNavigation). While the gate screen is shown it renders nothing but
+	// its own content, so hide the splash here to avoid a stuck screen.
+	useEffect(() => {
+		if (showGate) {
+			BootSplash.hide().catch(console.error);
+		}
+	}, [showGate]);
 
 	const requestNotificationPermission = async () => {
 		setIsRequesting(true);
 		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
 		try {
 			const {authorizationStatus} = await notifications.requestPermission();
-			setIsPermissionGranted(
-				authorizationStatus === AuthorizationStatus.AUTHORIZED,
+			setNotificationStatus(
+				authorizationStatus === AuthorizationStatus.AUTHORIZED
+					? 'granted'
+					: 'denied',
 			);
-			setHasAttemptedPermission(true);
 		} catch (error) {
 			console.warn('Unable to request notification permission:', error);
-			setHasAttemptedPermission(true);
+			setNotificationStatus('denied');
 		} finally {
 			setIsRequesting(false);
 		}
 	};
+
+	const requestBluetooth = async () => {
+		setIsRequesting(true);
+		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
+		try {
+			const granted = await requestBluetoothPermission();
+			setBluetoothStatus(granted ? 'granted' : 'denied');
+		} catch (error) {
+			console.warn('Unable to request Bluetooth permission:', error);
+			setBluetoothStatus('denied');
+		} finally {
+			setIsRequesting(false);
+		}
+	};
+
+	if (!showGate) {
+		if (
+			Platform.OS === 'android' &&
+			(!hasSkippedNotificationPermission || !hasSkippedBluetoothPermission) &&
+			isNotificationHandled &&
+			isBluetoothHandled
+		) {
+			// All permissions are granted or skipped; remember this so the
+			// screen doesn't show again on subsequent launches.
+			dispatch(permissionsCompleted());
+		}
+		return <>{children}</>;
+	}
+
+	if (notificationStatus === 'unknown') {
+		// Still resolving the initial permission states.
+		return null;
+	}
 
 	return (
 		<SafeAreaView
@@ -131,52 +209,91 @@ export const NotificationPermissionGate = ({children}: Props) => {
 					/>
 				</View>
 				<Text variant="headlineSmall" style={styles.title}>
-					{t('onboarding.notificationsTitle')}
+					{t('onboarding.permissionsTitle')}
 				</Text>
-				<Text variant="bodyLarge" style={styles.message}>
-					{t('onboarding.notificationsMessage')}
-				</Text>
-				{hasAttemptedPermission && (
-					<Text
-						variant="bodyMedium"
-						style={[styles.message, {color: theme.colors.error}]}>
-						{t('onboarding.notificationsDenied')}
-					</Text>
+
+				{!isNotificationHandled && (
+					<View style={styles.section}>
+						<Text variant="titleMedium" style={styles.sectionTitle}>
+							{t('onboarding.notificationsTitle')}
+						</Text>
+						<Text variant="bodyLarge" style={styles.sectionMessage}>
+							{t('onboarding.notificationsMessage')}
+						</Text>
+						{notificationStatus === 'denied' && (
+							<Text
+								variant="bodyMedium"
+								style={[styles.sectionMessage, {color: theme.colors.error}]}>
+								{t('onboarding.notificationsDenied')}
+							</Text>
+						)}
+						<Button
+							mode="contained"
+							icon="bell-outline"
+							loading={isRequesting}
+							disabled={isRequesting}
+							style={styles.button}
+							onPress={() => {
+								requestNotificationPermission().catch(console.warn);
+							}}>
+							{t(
+								notificationStatus === 'denied'
+									? 'onboarding.checkNotifications'
+									: 'onboarding.allowNotifications',
+							)}
+						</Button>
+						{notificationStatus === 'denied' && (
+							<Button
+								mode="outlined"
+								icon="cog-outline"
+								disabled={isRequesting}
+								style={styles.button}
+								onPress={() => {
+									notifications.openNotificationSettings().catch(console.warn);
+								}}>
+								{t('onboarding.openNotificationSettings')}
+							</Button>
+						)}
+					</View>
 				)}
-				<Button
-					mode="contained"
-					icon="bell-outline"
-					loading={isRequesting}
-					disabled={isRequesting}
-					style={styles.button}
-					onPress={() => {
-						requestNotificationPermission().catch(console.warn);
-					}}>
-					{t(
-						hasAttemptedPermission
-							? 'onboarding.checkNotifications'
-							: 'onboarding.allowNotifications',
-					)}
-				</Button>
+
+				{!isBluetoothHandled && (
+					<View style={styles.section}>
+						<Text variant="titleMedium" style={styles.sectionTitle}>
+							{t('onboarding.bluetoothTitle')}
+						</Text>
+						<Text variant="bodyLarge" style={styles.sectionMessage}>
+							{t('onboarding.bluetoothMessage')}
+						</Text>
+						{bluetoothStatus === 'denied' && (
+							<Text
+								variant="bodyMedium"
+								style={[styles.sectionMessage, {color: theme.colors.error}]}>
+								{t('onboarding.bluetoothDenied')}
+							</Text>
+						)}
+						<Button
+							mode="contained"
+							icon="bluetooth"
+							loading={isRequesting}
+							disabled={isRequesting}
+							style={styles.button}
+							onPress={() => {
+								requestBluetooth().catch(console.warn);
+							}}>
+							{t('onboarding.allowBluetooth')}
+						</Button>
+					</View>
+				)}
+
 				<Button
 					mode="text"
 					testID="skipNotificationPermission"
 					disabled={isRequesting}
 					style={styles.button}
-					onPress={() => dispatch(notificationPermissionSkipped())}>
-					{t('onboarding.continueWithoutNotifications')}
+					onPress={() => dispatch(permissionsCompleted())}>
+					{t('onboarding.continueWithoutPermissions')}
 				</Button>
-				{hasAttemptedPermission && (
-					<Button
-						mode="outlined"
-						icon="cog-outline"
-						style={styles.button}
-						onPress={() => {
-							notifications.openNotificationSettings().catch(console.warn);
-						}}>
-						{t('onboarding.openNotificationSettings')}
-					</Button>
-				)}
 			</View>
 		</SafeAreaView>
 	);
