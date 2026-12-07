@@ -1,4 +1,5 @@
 import {api} from 'src/features/account/utils/ApiClient';
+import {colorsReceived} from 'src/features/colors/context/colorsSlice';
 import {createAppAsyncThunk} from 'src/features/data/middleware/createAppAsyncThunk';
 import {
 	customerCreated,
@@ -31,9 +32,21 @@ export type CreateCustomerPayload = {
 	invoiceText?: string;
 };
 
+/**
+ * Loads the server-configured color palette (`api/config/colors`) and merges
+ * it into the colors slice. Locally created color entries that are not part
+ * of the server palette are preserved (see the colors slice).
+ *
+ * This is a thin wrapper around the colors feature's `fetchColors` thunk, kept
+ * for the existing call sites that imported it from the customers feature.
+ */
 export const fetchCustomerColors = createAppAsyncThunk(
 	'customers/fetchCustomerColors',
-	async () => api.get<Record<string, string>>('api/config/colors'),
+	async (_, {dispatch}) => {
+		const response = await api.get<Record<string, string>>('api/config/colors');
+		dispatch(colorsReceived(response));
+		return response;
+	},
 );
 
 const resolveDefaultTimezone = (): string => {

@@ -296,7 +296,6 @@ const DAILY_WORKING_HOURS_CHANNEL_ID = 'daily-working-hours';
 const NotificationBellIcon = () => <List.Icon icon="bell-outline" />;
 const SettingsChevronIcon = () => <List.Icon icon="chevron-right" />;
 const WorkContractIcon = () => <List.Icon icon="briefcase-outline" />;
-
 const WorkingTimeSection = () => {
 	const {t} = useTranslation();
 	const navigation = useAppNavigation();

@@ -1,6 +1,7 @@
 import type {AccountState} from 'src/features/account/types';
 import type {ActiveTimesheetState} from 'src/features/activeTimesheet/types';
 import type {ActivitiesState} from 'src/features/activities/types';
+import type {ColorsState} from 'src/features/colors/types';
 import type {CustomersState} from 'src/features/customers/types';
 import type {NfcState} from 'src/features/nfc/types';
 import type {OnboardingState} from 'src/features/onboarding/types';
@@ -20,6 +21,7 @@ export type BackupData = {
 	account: AccountState;
 	activeTimesheet: ActiveTimesheetState;
 	activities: ActivitiesState;
+	colors: ColorsState;
 	customers: CustomersState;
 	nfc: NfcState;
 	onboarding: OnboardingState;

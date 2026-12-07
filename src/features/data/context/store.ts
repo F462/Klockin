@@ -26,6 +26,7 @@ import {activeTimesheetReducer} from 'src/features/activeTimesheet/context/activ
 import {activitiesReducer} from 'src/features/activities/context/activitiesSlice';
 import {appStateReducer} from 'src/features/appState/context/appStateSlice';
 import {backupDataImported} from 'src/features/backup/context/backupActions';
+import {colorsReducer} from 'src/features/colors/context/colorsSlice';
 import {customersReducer} from 'src/features/customers/context/customersSlice';
 import {createLoggingMiddleware} from 'src/features/logging/middleware/middleware';
 import {networkReducer} from 'src/features/network/context/networkSlice';
@@ -74,6 +75,7 @@ const appReducer = combineReducers({
 	activeTimesheet: activeTimesheetReducer,
 	activities: activitiesReducer,
 	appState: appStateReducer,
+	colors: colorsReducer,
 	customers: customersReducer,
 	network: networkReducer,
 	nfc: nfcReducer,

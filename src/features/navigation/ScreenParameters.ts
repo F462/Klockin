@@ -3,6 +3,7 @@ export type ScreenParameters = {
 	Account: undefined;
 	ActiveTimesheet: undefined;
 	Activities: {openCreateModal?: boolean};
+	Colors: undefined;
 	Customers: {openCreateModal?: boolean};
 	NfcTags: undefined;
 	Overview: undefined;

@@ -181,6 +181,7 @@ const normalizeBackupData = (value: unknown): BackupData | undefined => {
 		'account',
 		'activeTimesheet',
 		'activities',
+		'colors',
 		'customers',
 		'nfc',
 		'onboarding',
@@ -197,6 +198,18 @@ const normalizeBackupData = (value: unknown): BackupData | undefined => {
 	const activeTimesheet = value.activeTimesheet ?? {};
 	const onboarding = value.onboarding ?? {};
 	const activities = normalizeMapSlice(value.activities, 'activities');
+	const colorsMap = normalizeStringMap(
+		isRecord(value.colors) && isRecord(value.colors.colors)
+			? value.colors.colors
+			: {},
+	);
+	const colors = {
+		colors: Object.fromEntries(
+			Object.entries(colorsMap).map(
+				([name, color]) => [name, {id: name, name, color}] as const,
+			),
+		),
+	};
 	const customers = normalizeMapSlice(value.customers, 'customers');
 	const projects = normalizeMapSlice(value.projects, 'projects');
 	const timesheets = normalizeMapSlice(value.timesheets, 'timesheets');
@@ -275,6 +288,7 @@ const normalizeBackupData = (value: unknown): BackupData | undefined => {
 		account: normalizedAccount,
 		activeTimesheet: normalizedActiveTimesheet,
 		activities: activities as BackupData['activities'],
+		colors: colors as BackupData['colors'],
 		customers: customers as BackupData['customers'],
 		nfc: normalizeNfc(value.nfc) as BackupData['nfc'],
 		onboarding,

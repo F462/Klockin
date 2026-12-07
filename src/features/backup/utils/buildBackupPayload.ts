@@ -20,6 +20,7 @@ export const buildBackupData = (state: RootState): BackupData => ({
 	account: state.account,
 	activeTimesheet: state.activeTimesheet,
 	activities: state.activities,
+	colors: state.colors,
 	customers: state.customers,
 	nfc: state.nfc,
 	onboarding: state.onboarding,

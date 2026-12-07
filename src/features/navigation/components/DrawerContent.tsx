@@ -21,6 +21,7 @@ const ROUTE_CAPABILITIES: Readonly<Record<string, Capability>> = {
 	Projects: 'createProject',
 	Activities: 'createActivity',
 	Tags: 'createTag',
+	Colors: 'createTag',
 	Users: 'manageUsers',
 	Roles: 'manageRoles',
 };
@@ -150,6 +151,7 @@ export const DefaultDrawerContent = ({
 		'Projects',
 		'Activities',
 		'Tags',
+		'Colors',
 	].filter((routeName) => can(ROUTE_CAPABILITIES[routeName]));
 	const allowedSystemRoutes = ['Users', 'Roles'].filter((routeName) =>
 		can(ROUTE_CAPABILITIES[routeName]),

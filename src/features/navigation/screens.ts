@@ -2,6 +2,7 @@ import {AboutScreen} from 'src/features/about/components/AboutScreen';
 import {AccountScreen} from 'src/features/account/components/AccountScreen';
 import {ActiveTimesheetScreen} from 'src/features/activeTimesheet/components/ActiveTimesheetScreen';
 import {ActivitiesScreen} from 'src/features/activities/components/ActivitiesScreen';
+import {ColorsScreen} from 'src/features/colors/components/ColorsScreen';
 import {CustomersScreen} from 'src/features/customers/components/CustomersScreen';
 import {NfcTagsScreen} from 'src/features/nfc/components/NfcTagsScreen';
 import {OfflineSetupScreen} from 'src/features/onboarding/components/OfflineSetupScreen';
@@ -49,6 +50,13 @@ export const screens: Array<{
 		component: ActivitiesScreen,
 		options: {
 			drawerIcon: createDrawerIconFunction('run'),
+		},
+	},
+	{
+		name: 'Colors',
+		component: ColorsScreen,
+		options: {
+			drawerIcon: createDrawerIconFunction('palette-outline'),
 		},
 	},
 	{
