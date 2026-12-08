@@ -26,7 +26,6 @@ Changelog:
   - One-tap timesheet start/stop for Kimai, offline-first with delayed sync
   - Home-screen widget + active timesheet notification (pause/resume/stop)
   - Start timesheets via NFC tag or QR code
-  - Wear OS companion app (shipped as a separate listing)
 
 # The human-readable name of the app
 AppName: Klockin
@@ -90,13 +89,7 @@ Gradle:
           - yarn install --immutable
           - yarn react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dir android/app/src/main/res
         build:
-          # Build only the phone app (`:app`). The `:wear` module is a
-          # separate Wear OS APK and is excluded from the Gradle project
-          # unless `-PincludeWear` (or `INCLUDE_WEAR=true`) is set (see
-          # `android/settings.gradle`), so aggregate builds never produce or
-          # sign a second APK that F-Droid could mistake for the one to
-          # publish. The wear app ships on its own via
-          # `yarn android:wear:release`.
+          # Build only the phone app (`:app`).
           # -PversionCode/-PversionName are passed explicitly so the APK
           # manifest always matches the VersionCode/VersionName above
           # (bump both together on every release).

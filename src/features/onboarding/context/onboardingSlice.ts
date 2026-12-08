@@ -16,7 +16,6 @@ const onboardingSlice = createSlice({
 		},
 		permissionsCompleted: (state) => {
 			state.hasSkippedNotificationPermission = true;
-			state.hasSkippedBluetoothPermission = true;
 		},
 		selectedModeChanged: (state, {payload}: {payload: OnboardingMode}) => {
 			state.selectedMode = payload;

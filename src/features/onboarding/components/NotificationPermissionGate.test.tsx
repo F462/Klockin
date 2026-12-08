@@ -8,21 +8,12 @@ import {Text} from 'react-native-paper';
 import {Provider} from 'react-redux';
 
 import {onboardingReducer} from 'src/features/onboarding/context/onboardingSlice';
-import * as bluetoothPermission from 'src/features/onboarding/utils/bluetoothPermission';
 import {NotificationPermissionGate} from './NotificationPermissionGate';
 
 const getNotificationSettings = jest.mocked(
 	notifications.getNotificationSettings,
 );
 const requestPermission = jest.mocked(notifications.requestPermission);
-const hasBluetoothPermission = jest.spyOn(
-	bluetoothPermission,
-	'hasBluetoothPermission',
-);
-const requestBluetoothPermission = jest.spyOn(
-	bluetoothPermission,
-	'requestBluetoothPermission',
-);
 
 const makeSettings = (authorizationStatus: AuthorizationStatus) =>
 	({authorizationStatus}) as NotificationSettings;
@@ -48,20 +39,15 @@ beforeEach(() => {
 	requestPermission.mockResolvedValue(
 		makeSettings(AuthorizationStatus.AUTHORIZED),
 	);
-	hasBluetoothPermission.mockResolvedValue(false);
-	requestBluetoothPermission.mockResolvedValue(true);
 });
 
-test('explains both permissions on a single screen on first launch', async () => {
+test('explains the notification permission on first launch', async () => {
 	const {getByText, queryByText} = renderGate();
 
 	await waitFor(() =>
 		expect(getByText('onboarding.permissionsTitle')).toBeTruthy(),
 	);
-	// Both permission explanations are shown together.
 	expect(getByText('onboarding.notificationsTitle')).toBeTruthy();
-	expect(getByText('onboarding.bluetoothTitle')).toBeTruthy();
-	expect(getByText('onboarding.bluetoothMessage')).toBeTruthy();
 	expect(queryByText('onboarding.notificationsDenied')).toBeNull();
 });
 
@@ -71,7 +57,6 @@ test('requests permission from the combined permission screen', async () => {
 	await waitFor(() =>
 		expect(getByText('onboarding.allowNotifications')).toBeTruthy(),
 	);
-	expect(getByText('onboarding.allowBluetooth')).toBeTruthy();
 
 	fireEvent.press(getByText('onboarding.allowNotifications'));
 	await waitFor(() => expect(requestPermission).toHaveBeenCalledTimes(1));
@@ -101,9 +86,7 @@ test('continues without requesting permissions and remembers the choice', async 
 
 	await waitFor(() => expect(getByText('App content')).toBeTruthy());
 	expect(requestPermission).not.toHaveBeenCalled();
-	expect(requestBluetoothPermission).not.toHaveBeenCalled();
 	expect(store.getState().onboarding.hasSkippedNotificationPermission).toBe(
 		true,
 	);
-	expect(store.getState().onboarding.hasSkippedBluetoothPermission).toBe(true);
 });

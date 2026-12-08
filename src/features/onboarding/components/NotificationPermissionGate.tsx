@@ -7,15 +7,8 @@ import {Button, Icon, Text, useTheme} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {useAppDispatch, useAppSelector} from 'src/features/data/context/store';
-import {
-	selectHasSkippedBluetoothPermission,
-	selectHasSkippedNotificationPermission,
-} from 'src/features/onboarding/context/onboardingSelectors';
+import {selectHasSkippedNotificationPermission} from 'src/features/onboarding/context/onboardingSelectors';
 import {permissionsCompleted} from 'src/features/onboarding/context/onboardingSlice';
-import {
-	hasBluetoothPermission,
-	requestBluetoothPermission,
-} from 'src/features/onboarding/utils/bluetoothPermission';
 
 const styles = StyleSheet.create({
 	container: {
@@ -54,7 +47,6 @@ const styles = StyleSheet.create({
 type Props = React.PropsWithChildren;
 
 type NotificationStatus = 'granted' | 'undetermined' | 'denied' | 'unknown';
-type BluetoothStatus = NotificationStatus;
 
 const toNotificationStatus = (
 	authorizationStatus: AuthorizationStatus,
@@ -70,8 +62,7 @@ const toNotificationStatus = (
 
 /**
  * Explains and requests the runtime permissions the app needs on Android
- * (notifications and the Bluetooth permission for the Wear OS companion app)
- * on a single screen before the app content is shown.
+ * (notifications) on a single screen before the app content is shown.
  */
 export const NotificationPermissionGate = ({children}: Props) => {
 	const {t} = useTranslation();
@@ -80,14 +71,9 @@ export const NotificationPermissionGate = ({children}: Props) => {
 	const hasSkippedNotificationPermission = useAppSelector(
 		selectHasSkippedNotificationPermission,
 	);
-	const hasSkippedBluetoothPermission = useAppSelector(
-		selectHasSkippedBluetoothPermission,
-	);
 	const [notificationStatus, setNotificationStatus] = useState<
 		NotificationStatus | 'unknown'
 	>('unknown');
-	const [bluetoothStatus, setBluetoothStatus] =
-		useState<BluetoothStatus>('undetermined');
 	const [isRequesting, setIsRequesting] = useState(false);
 
 	useEffect(() => {
@@ -111,31 +97,19 @@ export const NotificationPermissionGate = ({children}: Props) => {
 				}
 			});
 
-		hasBluetoothPermission()
-			.then((granted) => {
-				if (isCurrent) {
-					setBluetoothStatus(granted ? 'granted' : 'undetermined');
-				}
-			})
-			.catch((error) => {
-				console.warn('Unable to check Bluetooth permission:', error);
-				if (isCurrent) {
-					setBluetoothStatus('undetermined');
-				}
-			});
-
 		return () => {
 			isCurrent = false;
 		};
-	}, [hasSkippedNotificationPermission, hasSkippedBluetoothPermission]);
+	}, [hasSkippedNotificationPermission]);
 
 	const isNotificationHandled =
 		notificationStatus === 'granted' || hasSkippedNotificationPermission;
-	const isBluetoothHandled =
-		bluetoothStatus === 'granted' || hasSkippedBluetoothPermission;
-	const showGate =
+	const showGate = Platform.OS === 'android' && !isNotificationHandled;
+
+	const allPermissionsHandled =
 		Platform.OS === 'android' &&
-		(!isNotificationHandled || !isBluetoothHandled);
+		!hasSkippedNotificationPermission &&
+		isNotificationHandled;
 
 	// The bootsplash is only hidden once the navigation is ready (see
 	// RootNavigation). While the gate screen is shown it renders nothing but
@@ -145,6 +119,15 @@ export const NotificationPermissionGate = ({children}: Props) => {
 			BootSplash.hide().catch(console.error);
 		}
 	}, [showGate]);
+
+	// All permissions are granted or skipped; remember this so the screen
+	// doesn't show again on subsequent launches. Must happen in an effect,
+	// not during render, to avoid setState-in-render warnings.
+	useEffect(() => {
+		if (allPermissionsHandled) {
+			dispatch(permissionsCompleted());
+		}
+	}, [allPermissionsHandled, dispatch]);
 
 	const requestNotificationPermission = async () => {
 		setIsRequesting(true);
@@ -164,31 +147,7 @@ export const NotificationPermissionGate = ({children}: Props) => {
 		}
 	};
 
-	const requestBluetooth = async () => {
-		setIsRequesting(true);
-		// eslint-disable-next-line react-hooks/todo -- React Compiler: no try/catch/finally support yet
-		try {
-			const granted = await requestBluetoothPermission();
-			setBluetoothStatus(granted ? 'granted' : 'denied');
-		} catch (error) {
-			console.warn('Unable to request Bluetooth permission:', error);
-			setBluetoothStatus('denied');
-		} finally {
-			setIsRequesting(false);
-		}
-	};
-
 	if (!showGate) {
-		if (
-			Platform.OS === 'android' &&
-			(!hasSkippedNotificationPermission || !hasSkippedBluetoothPermission) &&
-			isNotificationHandled &&
-			isBluetoothHandled
-		) {
-			// All permissions are granted or skipped; remember this so the
-			// screen doesn't show again on subsequent launches.
-			dispatch(permissionsCompleted());
-		}
 		return <>{children}</>;
 	}
 
@@ -254,35 +213,6 @@ export const NotificationPermissionGate = ({children}: Props) => {
 								{t('onboarding.openNotificationSettings')}
 							</Button>
 						)}
-					</View>
-				)}
-
-				{!isBluetoothHandled && (
-					<View style={styles.section}>
-						<Text variant="titleMedium" style={styles.sectionTitle}>
-							{t('onboarding.bluetoothTitle')}
-						</Text>
-						<Text variant="bodyLarge" style={styles.sectionMessage}>
-							{t('onboarding.bluetoothMessage')}
-						</Text>
-						{bluetoothStatus === 'denied' && (
-							<Text
-								variant="bodyMedium"
-								style={[styles.sectionMessage, {color: theme.colors.error}]}>
-								{t('onboarding.bluetoothDenied')}
-							</Text>
-						)}
-						<Button
-							mode="contained"
-							icon="bluetooth"
-							loading={isRequesting}
-							disabled={isRequesting}
-							style={styles.button}
-							onPress={() => {
-								requestBluetooth().catch(console.warn);
-							}}>
-							{t('onboarding.allowBluetooth')}
-						</Button>
 					</View>
 				)}
 

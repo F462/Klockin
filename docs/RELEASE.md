@@ -89,23 +89,6 @@ cd android && ./gradlew assembleRelease
 cd android && ./gradlew :app:assembleDebug :app:assembleAndroidTest -DtestBuildType=debug -PenableDetox
 ```
 
-### The `:wear` module is opt-in
-
-The Wear OS companion app is **excluded from the Gradle project by default**
-(see `android/settings.gradle`), so plain aggregate builds (`assembleDebug` /
-`assembleRelease`, `yarn android`, store CI) never configure, build, or
-sign-validate `:wear`. Opt in only when building the watch app:
-
-```sh
-# Debug / release builds of the Wear OS companion app
-yarn android:wear            # == ./gradlew -PincludeWear=true :wear:assembleDebug
-yarn android:wear:release    # == ./gradlew -PincludeWear=true :wear:assembleRelease
-```
-
-(The `INCLUDE_WEAR=true` environment variable is equivalent to `-PincludeWear=true`.
-Invocations that explicitly target a `:wear` task — e.g. `./gradlew :wear:assembleRelease` —
-also include the module automatically, so CI doesn't need to pass the flag.)
-
 > **Pitfall:** keep `package.json` **free of JSON comments** —
 > react-native-reanimated's Gradle build parses it with Groovy's
 > `JsonSlurper`, which rejects them (npm/yarn tolerate them, so this breaks

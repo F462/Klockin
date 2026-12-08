@@ -6,8 +6,6 @@
 	"scripts": {
 		"postinstall": "yarn licenses generate-disclaimer -A -r -o src/assets/license.txt",
 		"android": "node scripts/android.ts",
-		"android:wear": "cd android && ./gradlew -PincludeWear=true :wear:assembleDebug",
-		"android:wear:release": "cd android && ./gradlew -PincludeWear=true :wear:assembleRelease",
 		"ios": "react-native run-ios",
 		"inject:ads": "node scripts/inject-admob-ids.js",
 		"lint": "eslint .",

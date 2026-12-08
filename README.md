@@ -80,20 +80,6 @@ The sections below reflect the capabilities implemented in the current codebase.
   - **Camera** — for QR-code login.
 - The iOS home-screen widget requires **iOS 17 or later**.
 
-### Wear OS companion app
-
-A native Wear OS companion app (`android/wear`) mirrors the active timesheet onto the watch and lets you start / pause / resume / stop tracking from your wrist. It is a separate APK (`com.github.f462.klockin.wear`) and works as a thin client of the phone app:
-
-- **Reading** — the watch queries the phone app's `WearStateProvider` content provider, which serves a JSON snapshot of the same state that feeds the app widget and the active-timesheet notification.
-- **Commands** — the watch sends a `com.github.f462.klockin.WEAR_COMMAND` broadcast, handled by `WearCommandReceiver`, which reuses the existing widget action pipeline (`WidgetActionWorker` → headless JS task).
-
-No Google Play Services are involved, so it is F-Droid compatible. Build it with:
-
-```sh
-yarn android:wear            # debug build (pairs with the phone app's debug build)
-yarn android:wear:release    # release build (pairs with the phone app's release build)
-```
-
 ## Getting started
 
 Prerequisites: **Node.js `>= 22.11.0`**, **Yarn 4.x (Berry)**, and either the Android SDK or Xcode.
