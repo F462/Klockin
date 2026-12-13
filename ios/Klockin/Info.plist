@@ -67,6 +67,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>RCTUseAssetCatalog</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>BootSplash</string>
 	<key>UIRequiredDeviceCapabilities</key>

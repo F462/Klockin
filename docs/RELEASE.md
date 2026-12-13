@@ -132,7 +132,7 @@ values from each tagged release. Bump both when cutting a release.
 
 - Node `>= 22.11.0`, Yarn `4.x` (Berry).
 - Gradle `9.4.1` (`android/gradle/wrapper/gradle-wrapper.properties`).
-- `compileSdkVersion 37`, `buildToolsVersion 37.0.0`, `ndkVersion 27.1.12297006`.
+- `compileSdkVersion 37`, `buildToolsVersion 37.0.0`, `targetSdkVersion 37`, `ndkVersion 28.2.13676358`.
 - The custom Yarn plugin `.yarn/plugins/@yarnpkg/plugin-licenses.cjs` referenced
   by `.yarnrc.yml` is committed, so `yarn install --immutable` works in
   F-Droid's offline phase.
