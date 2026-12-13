@@ -75,6 +75,22 @@ def enableDetox = {
 }()
 
 /**
+ * F-Droid ABI splits: enabled by passing `-PenableAbiSplits=true` on the Gradle
+ * command line. Produces one APK per ABI in `outputs/apk/release/` instead of a
+ * single fat APK containing all four RN architectures, so F-Droid serves each
+ * device only the native libs it needs (the fat APK is ~139 MB; each split is
+ * roughly a quarter of that). Off by default so local dev and the Play
+ * `bundleRelease` path are unaffected.
+ *
+ * Only the ARM ABIs are included: x86/x86_64 are emulator-only targets and
+ * would double the artifacts F-Droid has to store and mirror.
+ */
+def enableAbiSplits = {
+    def v = project.findProperty('enableAbiSplits')
+    v == null ? false : v.toString().toBoolean()
+}()
+
+/**
  * The preferred build flavor of JavaScriptCore (JSC)
  *
  * For example, to use the international variant, you can use:
@@ -101,16 +117,29 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // F-Droid parses these for UpdateCheckMode: Tags / AutoUpdateMode: Version.
-        // Keep in sync with `version` in package.json on every release, and
-        // increment both when cutting a new release (or override via
-        // -PversionCode / -PversionName in CI).
-        versionCode project.hasProperty('versionCode') ? project.versionCode.toInteger() : 1
-        versionName project.hasProperty('versionName') ? project.versionName : "1.0.0"
+        // The version code lives in the repo-root `VERSION_CODE` file (single
+        // source of truth, read by scripts/release-version.js). `-PversionCode`
+        // still overrides it for ad-hoc builds. Bump VERSION_CODE on every
+        // release together with `version` in package.json and the F-Droid
+        // metadata (`scripts/release-version.js check` verifies they match).
+        versionCode project.hasProperty('versionCode') ? project.versionCode.toInteger() : new File(rootProject.rootDir.parentFile, 'VERSION_CODE').text.trim().toInteger()
+        versionName project.hasProperty('versionName') ? project.versionName : {
+            def pkg = new groovy.json.JsonSlurper().parse(new File(rootProject.rootDir.parentFile, 'package.json'))
+            pkg.version
+        }()
 
         // Detox (E2E testing): build the auxiliary androidTest APK against the
         // same build type as the app APK (driven by `-DtestBuildType=...`).
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    splits {
+        abi {
+            enable enableAbiSplits
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a'
+            universalApk false
+        }
     }
     signingConfigs {
         debug {
@@ -178,3 +207,5 @@ dependencies {
         androidTestImplementation('com.wix:detox:+')
     }
 }
+
+

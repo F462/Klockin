@@ -2,8 +2,10 @@
 # Information on all available fields may be found on the project wiki:
 # https://gitlab.com/fdroid/fdroiddata#format
 #
-# NOTE: This is a DRAFT for review. Validate with `fdroid build` / `fdroid scanner`
-# before submitting a merge request to https://gitlab.com/fdroid/fdroiddata .
+# NOTE: Keep this file in sync with the repo-root `VERSION_CODE` file, the
+# `version` in package.json and the matching `## <version>` section in
+# CHANGELOG.md on every release (`node scripts/release-version.js check`
+# enforces the consistency).
 
 # The source code repository
 GitRepo: 'https://github.com/F462/Klockin'
@@ -12,9 +14,11 @@ GitSubmodule: ''
 # The license of the application
 License: Apache-2.0
 
-# The (latest) version code and name of the app
-# Keep in sync with the -PversionCode/-PversionName in the build command
-# below and with `version` in package.json on every release.
+# The (latest) version code and name of the app.
+# `VersionCode` must match the repo-root `VERSION_CODE` file (single source of
+# truth, enforced by `node scripts/release-version.js check`); `VersionName`
+# must match `version` in package.json. `scripts/release-version.js check`
+# fails the build if any of these drift apart.
 VersionCode: 1
 VersionName: '1.0.0'
 
@@ -52,13 +56,34 @@ Categories:
 # The app's icon (must be in the fastlane/ images directory in the source repo)
 IconUrl: 'https://raw.githubusercontent.com/F462/Klockin/main/fastlane/metadata/android/en-US/images/icon.png'
 
-# Permissions requested by the app, with a human-readable justification
+# Permissions requested by the app, with a human-readable justification.
+#
+# The app's own manifest (android/app/src/main/AndroidManifest.xml) declares
+# the core set; the notification/alarm permissions come from the
+# react-native-notify-kit (Notifee) library and the network/storage ones from
+# @react-native-community/netinfo and react-native-blob-util. Two legacy
+# library permissions are actively removed via manifest merger
+# (`tools:node="remove"`): ACCESS_NOTIFICATION_POLICY (DND access, unused at
+# runtime) and DOWNLOAD_WITHOUT_NOTIFICATION (blob-util download-manager
+# helper, unused). WRITE/READ_EXTERNAL_STORAGE are capped at maxSdkVersion 29
+# (scoped storage era; backups use SAF / ACTION_OPEN_DOCUMENT_TREE).
+#
+# Verified against the merged release manifest with ADS_ENABLED=false (the
+# F-Droid build): no Google Mobile Ads / Play Billing / AD_ID permissions are
+# present in that build.
 Permissions:
   INTERNET: Sync timesheets with your Kimai server
   CAMERA: Scan QR codes to log in
   NFC: Start/stop timesheets by tapping an NFC tag
   FOREGROUND_SERVICE: Keep an ongoing notification for the active timesheet
   FOREGROUND_SERVICE_SPECIAL_USE: Keep an ongoing notification for the active timesheet
+  POST_NOTIFICATIONS: Show the active-timesheet notification (Android 13+)
+  VIBRATE: Haptic/ vibration feedback for scheduled reminder notifications
+  WAKE_LOCK: Keep the CPU alive while scheduling/delivering reminder notifications
+  ACCESS_NETWORK_STATE: Detect connectivity to defer sync until the server is reachable
+  ACCESS_WIFI_STATE: Detect connectivity (network library) to defer sync
+  RECEIVE_BOOT_COMPLETED: Re-schedule reminder notifications after a reboot
+  SCHEDULE_EXACT_ALARM: Deliver timesheet reminder notifications at the exact scheduled time
 
 # Optional hardware features the app declares (all marked not-required)
 UsesFeatures:
@@ -90,10 +115,15 @@ Gradle:
           - yarn react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dir android/app/src/main/res
         build:
           # Build only the phone app (`:app`).
-          # -PversionCode/-PversionName are passed explicitly so the APK
-          # manifest always matches the VersionCode/VersionName above
-          # (bump both together on every release).
-          - cd android && ./gradlew :app:assembleRelease -PversionCode=1 -PversionName=1.0.0
+          # No -PversionCode/-PversionName here: android/app/build.gradle reads
+          # the repo-root `VERSION_CODE` file and package.json directly, so the
+          # APK manifest always matches the VersionCode/VersionName above
+          # (bump VERSION_CODE + package.json together on every release;
+          # `node scripts/release-version.js check` enforces consistency).
+          # -PenableAbiSplits=true produces one APK per ABI (armeabi-v7a,
+          # arm64-v8a) instead of a single fat APK containing all four RN
+          # architectures; F-Droid serves each device only its own native libs.
+          - cd android && ./gradlew :app:assembleRelease -PenableAbiSplits=true
       # F-Droid signs the resulting APK with its own key; no release keystore
       # is required in the repo (see android/app/build.gradle).
       #

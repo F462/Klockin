@@ -115,10 +115,18 @@ keyPassword=...
 
 ### Versioning
 
-`versionCode` and `versionName` live in `android/app/build.gradle` and must stay
-in sync with `version` in `package.json`. F-Droid uses
+The **version code lives in exactly one place**: the repo-root `VERSION_CODE`
+file (read by `scripts/release-version.js`; `android/app/build.gradle` falls
+back to it when no `-PversionCode` is passed). The Jenkins pipeline must **not**
+use `$BUILD_NUMBER` as the version code — that is what produced mismatched
+version codes (e.g. 169) versus the F-Droid metadata (`VersionCode: 1`).
+
+`versionName` is `version` in `package.json`. F-Droid uses
 `UpdateCheckMode: Tags` + `AutoUpdateMode: Version`, so it parses these two
-values from each tagged release. Bump both when cutting a release.
+values from each tagged release. Bump `VERSION_CODE` + `package.json` version
+together when cutting a release; `yarn release:check` (part of `yarn verify`)
+fails CI if `VERSION_CODE`, `package.json`, `CHANGELOG.md`, and the F-Droid
+metadata drift apart.
 
 ## Fastlane / F-Droid metadata
 
@@ -139,10 +147,13 @@ values from each tagged release. Bump both when cutting a release.
 
 ## Submitting a release (checklist)
 
-1. **Bump the version.** Update `package.json` (`version`),
-   `android/app/build.gradle` (`versionCode` + `versionName`), and the F-Droid
-   metadata (`VersionCode` + `VersionName`) so all three match.
-2. **Add a changelog** at `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
+1. **Bump the version.** Update `VERSION_CODE` (repo root) and `package.json`
+   (`version`); then update the F-Droid metadata (`VersionCode` + `VersionName`).
+   `yarn release:check` verifies all four sources agree (it also checks that
+   `CHANGELOG.md` has a section for the new version).
+2. **Add a changelog** section `## <version>` to `CHANGELOG.md`, and extract it
+   with `yarn release:changelog` into
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
 3. **Validate locally** with `fdroidserver`:
    ```sh
    fdroid build --draft fdroid/metadata/com.github.f462.klockin.yml   # or your draft copy
