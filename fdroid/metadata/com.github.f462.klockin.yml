@@ -68,7 +68,7 @@ UsesFeatures:
 # Sdk version range
 usesSdkInt:
   min: '24'
-  target: '36'
+  target: '37'
 
 # Build information
 #
