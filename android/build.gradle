@@ -15,6 +15,31 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // Pin a KSP version compatible with the Kotlin Gradle Plugin above.
+        // Some libraries (e.g. @react-native-async-storage) map Kotlin -> KSP
+        // versions themselves and can fall back to an incompatible one, which
+        // fails task creation with
+        // `KotlinCompile$ClasspathSnapshotProperties.getUseClasspathSnapshot()`.
+        // The `kspVersion` Gradle property (android/gradle.properties) covers
+        // libraries that read it; this classpath pin covers everything else.
+        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15")
+    }
+}
+
+allprojects {
+    // react-native-google-mobile-ads commits codegen JNI sources compiled with
+    // RN's global `-Wall -Werror` flags (set via CMake by
+    // `target_compile_reactnative_options`). The `invokeJavaMethod(cachedMethodID)`
+    // overload its generated bindings use is deprecated in RN 0.89 (fbjni 0.8),
+    // so the NDK 28 clang treats the warning as an error and the build fails.
+    // Downgrade deprecation warnings for the app's autolinked C++ build only.
+    plugins.withId('com.android.application') {
+        project.android.buildTypes.all { buildType ->
+            def externalNativeBuild = buildType.externalNativeBuild
+            if (externalNativeBuild != null && externalNativeBuild.cmake != null) {
+                externalNativeBuild.cmake.arguments += '-DCMAKE_CXX_FLAGS=-Wno-deprecated-declarations'
+            }
+        }
     }
 }
 
