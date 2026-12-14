@@ -39,6 +39,7 @@ const publishCurrentWidgetState = () => {
 	publishTimesheetWidgetState({
 		workedSeconds: Math.max(0, Math.floor(workedSeconds)),
 		active: activeTimesheet !== undefined,
+		paused: selectIsNotificationPaused(state),
 		activeBeginAt: activeTimesheet?.begin
 			? dayjs(activeTimesheet.begin).valueOf()
 			: 0,

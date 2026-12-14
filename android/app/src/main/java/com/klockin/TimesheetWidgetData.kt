@@ -16,6 +16,7 @@ object TimesheetWidgetData {
 
   data class State(
     val active: Boolean,
+    val paused: Boolean,
     val displayedSeconds: Int,
     val backgroundColor: Int,
   )
@@ -47,7 +48,8 @@ object TimesheetWidgetData {
     } else {
       0
     }
-    return State(active, displayedSeconds, backgroundColor)
+    val paused = preferences.getBoolean("paused", false) && !active
+    return State(active, paused, displayedSeconds, backgroundColor)
   }
 
   fun formatDuration(seconds: Int): String =

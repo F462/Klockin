@@ -44,6 +44,7 @@ class WidgetBridgeModule(context: ReactApplicationContext) : ReactContextBaseJav
     val editor = preferences.edit()
       .putInt("workedSeconds", state.getInt("workedSeconds"))
       .putBoolean("active", state.getBoolean("active"))
+      .putBoolean("paused", if (state.hasKey("paused")) state.getBoolean("paused") else false)
       .putLong("activeBeginAt", state.getDouble("activeBeginAt").toLong())
       .putLong("snapshotAt", state.getDouble("snapshotAt").toLong())
     if (state.hasKey("primaryContainer")) {

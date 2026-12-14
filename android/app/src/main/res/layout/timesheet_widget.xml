@@ -35,6 +35,16 @@
         android:textStyle="bold" />
 
       <ImageButton
+        android:id="@+id/pause_timesheet"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/widget_pause_timesheet"
+        android:padding="12dp"
+        android:src="@drawable/ic_widget_pause"
+        android:visibility="gone" />
+
+      <ImageButton
         android:id="@+id/toggle_timesheet"
         android:layout_width="48dp"
         android:layout_height="48dp"
