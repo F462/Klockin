@@ -29,6 +29,7 @@ const initialState: SettingsState = {
 	workContractHoursSyncPending: false,
 	workContractHoursSyncWaiting: false,
 	workContractHoursSyncInProgress: false,
+	dailyWorkingHoursNotificationDeliveredOn: null,
 };
 
 const settingsSlice = createSlice({
@@ -135,6 +136,12 @@ const settingsSlice = createSlice({
 			}
 			state.workContractHoursSyncWaiting = false;
 		},
+		dailyWorkingHoursNotificationDelivered: (
+			state,
+			{payload: deliveredOn}: PayloadAction<string>,
+		) => {
+			state.dailyWorkingHoursNotificationDeliveredOn = deliveredOn;
+		},
 	},
 });
 
@@ -151,5 +158,6 @@ export const {
 	workContractHoursSyncStarted,
 	workContractHoursSyncFinished,
 	workContractHoursSyncCompleted,
+	dailyWorkingHoursNotificationDelivered,
 } = settingsSlice.actions;
 export const settingsReducer = settingsSlice.reducer;

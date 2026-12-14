@@ -39,6 +39,11 @@ export const selectIsWorkContractHoursSyncWaiting = createSelector(
 	(settings) => settings.workContractHoursSyncWaiting === true,
 );
 
+export const selectDailyWorkingHoursNotificationDeliveredOn = createSelector(
+	[selectSettingsState],
+	(settings) => settings.dailyWorkingHoursNotificationDeliveredOn ?? null,
+);
+
 export const selectHasWorkContractHoursSyncStatus = createSelector(
 	[
 		selectIsWorkContractHoursSyncPending,

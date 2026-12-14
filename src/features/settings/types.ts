@@ -29,4 +29,10 @@ export type SettingsState = {
 	workContractHoursSyncPending: boolean;
 	workContractHoursSyncWaiting: boolean;
 	workContractHoursSyncInProgress: boolean;
+	/**
+	 * `YYYY-MM-DD` date on which the "daily working hours reached" notification
+	 * was last delivered. Persisted so that the notification is delivered at
+	 * most once per day, even across app restarts.
+	 */
+	dailyWorkingHoursNotificationDeliveredOn: string | null;
 };
