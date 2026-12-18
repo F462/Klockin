@@ -208,4 +208,14 @@ dependencies {
     }
 }
 
+// Track build-time ad environment variables as inputs on React Native's JS
+// bundling tasks so toggling ADS_ENABLED (e.g. F-Droid <-> Play Store in the
+// same workspace) or changing the banner ad unit ID invalidates the UP-TO-DATE
+// check and forces a fresh bundle.
+tasks.matching { it.name.startsWith('createBundle') && it.name.endsWith('JsAndAssets') }.configureEach {
+    def adsEnv = System.getenv('ADS_ENABLED')
+    inputs.property('adsEnabled', !(adsEnv == 'false' || adsEnv == '0' || adsEnv == ''))
+    inputs.property('admobBannerAndroid', System.getenv('ADMOB_BANNER_AD_UNIT_ID_ANDROID') ?: '')
+}
+
 
