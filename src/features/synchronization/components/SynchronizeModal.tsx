@@ -30,6 +30,11 @@ import {synchronizeLocalTags} from 'src/features/tags/middleware/tagsThunks';
 import {useStyle} from 'src/features/theming/utils/useStyle';
 import {selectHasUnsynchronizedUsers} from 'src/features/users/context/usersSelectors';
 import {synchronizeLocalUsers} from 'src/features/users/middleware/usersThunks';
+import {
+	selectHasPendingTimesheetDeletions,
+	selectIsTimesheetDeletionInProgress,
+} from '../context/synchronizationSelectors';
+import {synchronizePendingTimesheetDeletions} from '../middleware/synchronizationThunks';
 
 const styles = StyleSheet.create({
 	modal: {
@@ -282,6 +287,54 @@ const LocalUsersJob = () => {
 	);
 };
 
+const TimesheetDeletionsJobIcon = () => <List.Icon icon="delete-outline" />;
+
+const TimesheetDeletionsJobAction = () => {
+	const {t} = useTranslation();
+	const dispatch = useAppDispatch();
+	const isSyncPending = useAppSelector(selectHasPendingTimesheetDeletions);
+	const isSyncInProgress = useAppSelector(selectIsTimesheetDeletionInProgress);
+
+	if (isSyncInProgress) {
+		return <ActivityIndicator size="small" accessibilityRole="progressbar" />;
+	}
+
+	return (
+		<IconButton
+			icon={isSyncPending ? 'cloud-upload-outline' : 'check'}
+			disabled={!isSyncPending}
+			accessibilityLabel={t(isSyncPending ? 'synchronize' : 'entitySyncDone')}
+			onPress={() => {
+				dispatch(synchronizePendingTimesheetDeletions())
+					.unwrap()
+					.catch(() => undefined);
+			}}
+		/>
+	);
+};
+
+const TimesheetDeletionsJob = () => {
+	const {t} = useTranslation();
+	const isSyncPending = useAppSelector(selectHasPendingTimesheetDeletions);
+	const isSyncInProgress = useAppSelector(selectIsTimesheetDeletionInProgress);
+
+	const description = (() => {
+		if (isSyncInProgress) {
+			return t('timesheetDeletionsSyncInProgress');
+		}
+		return t(isSyncPending ? 'entitySyncPending' : 'entitySyncDone');
+	})();
+
+	return (
+		<List.Item
+			title={t('deletedTimesheets')}
+			description={description}
+			left={TimesheetDeletionsJobIcon}
+			right={TimesheetDeletionsJobAction}
+		/>
+	);
+};
+
 type SyncJob = {
 	key: string;
 	Component: React.ComponentType;
@@ -292,6 +345,7 @@ const syncJobs: SyncJob[] = [
 	{key: 'customers', Component: LocalCustomersJob},
 	{key: 'projects', Component: LocalProjectsJob},
 	{key: 'tags', Component: LocalTagsJob},
+	{key: 'timesheetDeletions', Component: TimesheetDeletionsJob},
 	{key: 'workContract', Component: WorkContractJob},
 ];
 

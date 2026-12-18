@@ -14,7 +14,11 @@ import {
 } from 'src/features/settings/context/settingsSelectors';
 import {selectHasUnsynchronizedTags} from 'src/features/tags/context/tagsSelectors';
 import {selectHasUnsynchronizedUsers} from 'src/features/users/context/usersSelectors';
-import {selectAreAllTimesheetsInSync} from '../context/synchronizationSelectors';
+import {
+	selectAreAllTimesheetsInSync,
+	selectHasPendingTimesheetDeletions,
+	selectIsTimesheetSyncInProgress,
+} from '../context/synchronizationSelectors';
 import {SynchronizeModal} from './SynchronizeModal';
 
 export const SynchronizationIndicator = () => {
@@ -22,6 +26,12 @@ export const SynchronizationIndicator = () => {
 	const [isSyncModalVisible, setSyncModalVisible] = useState(false);
 
 	const areAllTimesheetsInSync = useAppSelector(selectAreAllTimesheetsInSync);
+	const hasPendingTimesheetDeletions = useAppSelector(
+		selectHasPendingTimesheetDeletions,
+	);
+	const isTimesheetSyncInProgress = useAppSelector(
+		selectIsTimesheetSyncInProgress,
+	);
 	const hasUnsynchronizedCustomers = useAppSelector(
 		selectHasUnsynchronizedCustomers,
 	);
@@ -57,11 +67,19 @@ export const SynchronizationIndicator = () => {
 				};
 			} else if (isUserLoggingIn === true) {
 				return {iconString: 'cloud-refresh'};
+			} else if (isTimesheetSyncInProgress) {
+				return {
+					iconString: 'cloud-sync',
+					iconCallback: hasPendingTimesheetDeletions
+						? () => setSyncModalVisible(true)
+						: undefined,
+				};
 			} else if (
 				hasUnsynchronizedCustomers ||
 				hasUnsynchronizedProjects ||
 				hasUnsynchronizedTags ||
-				hasUnsynchronizedUsers
+				hasUnsynchronizedUsers ||
+				hasPendingTimesheetDeletions
 			) {
 				return {
 					iconString: 'cloud-upload-outline',

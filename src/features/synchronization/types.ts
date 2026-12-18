@@ -12,4 +12,7 @@ export type SynchronizationState = {
 	errors: {
 		[id: string]: string;
 	};
+	timesheetDeletions?: {
+		[remoteId: number]: SyncState;
+	};
 };

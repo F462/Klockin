@@ -1,4 +1,5 @@
 import {api} from 'src/features/account/utils/ApiClient';
+import type {AppDispatch, RootState} from 'src/features/data/context/store';
 import {createAppAsyncThunk} from 'src/features/data/middleware/createAppAsyncThunk';
 import {
 	selectIsTimesheetKnownToServer,
@@ -7,14 +8,68 @@ import {
 import {timesheetDeleted} from 'src/features/timesheets/context/timesheetsSlice';
 import {fetchTimesheets} from 'src/features/timesheets/middleware/timesheetsThunks';
 import {Timesheet, TimesheetFromApi} from 'src/features/timesheets/types';
-import {selectIsTimesheetSyncRunning} from '../context/synchronizationSelectors';
 import {
+	selectIsTimesheetDeletionRunning,
+	selectIsTimesheetSyncRunning,
+	selectPendingDeletedRemoteTimesheetIds,
+} from '../context/synchronizationSelectors';
+import {
+	timesheetDeletionFailed,
+	timesheetDeletionQueued,
+	timesheetDeletionStarted,
+	timesheetDeletionSynced,
 	timesheetSynced,
 	timesheetSyncFailed,
 	timesheetSynchronizationStarted,
 } from '../context/synchronizationSlice';
 
 const resyncTimesheetRequests: {[timesheetId: string]: Timesheet} = {};
+
+const syncRemoteTimesheetDeletion = async (
+	remoteId: number,
+	dispatch: AppDispatch,
+	getState: () => RootState,
+) => {
+	if (selectIsTimesheetDeletionRunning(remoteId)(getState())) {
+		return;
+	}
+
+	dispatch(timesheetDeletionStarted(remoteId));
+	try {
+		console.info(`Delete timesheet from server with remote ID ${remoteId}`);
+		try {
+			await api.delete(`api/timesheets/${remoteId.toString()}`);
+		} catch (deleteError: any) {
+			// A 404 means the remote record is already gone (e.g. it
+			// shared a remote id with another local timesheet that was
+			// deleted first, or was removed server-side). Treat that as
+			// success so the pending deletion can be cleared;
+			// rethrow any other failure.
+			if (deleteError?.status !== 404) {
+				throw deleteError;
+			}
+			console.info(`Remote timesheet ${remoteId} already deleted`);
+		}
+		dispatch(timesheetDeletionSynced(remoteId));
+	} catch (error: any) {
+		console.error(`Error while deleting sheet: ${error.toString()}`);
+		dispatch(timesheetDeletionFailed(remoteId));
+	}
+};
+
+export const synchronizePendingTimesheetDeletions = createAppAsyncThunk(
+	'synchronization/synchronizePendingTimesheetDeletions',
+	async (_, {dispatch, getState}) => {
+		if (getState().network?.isInternetReachable === false) {
+			return;
+		}
+
+		const pendingRemoteIds = selectPendingDeletedRemoteTimesheetIds(getState());
+		for (const remoteId of pendingRemoteIds) {
+			await syncRemoteTimesheetDeletion(remoteId, dispatch, getState);
+		}
+	},
+);
 
 export const deleteTimesheet = createAppAsyncThunk<
 	void,
@@ -24,33 +79,26 @@ export const deleteTimesheet = createAppAsyncThunk<
 >(
 	'synchronization/deleteTimesheet',
 	async ({timesheet}, {dispatch, getState}) => {
-		try {
-			if (selectIsTimesheetKnownToServer(timesheet.id)(getState())) {
-				const remoteId = selectRemoteTimesheetId(timesheet.id)(getState());
-				console.info(
-					`Delete timesheet with ID ${timesheet.id} from server with remote ID ${remoteId}`,
-				);
+		const isKnownToServer = selectIsTimesheetKnownToServer(timesheet.id)(
+			getState(),
+		);
+		const remoteId = isKnownToServer
+			? selectRemoteTimesheetId(timesheet.id)(getState())
+			: undefined;
 
-				try {
-					await api.delete(`api/timesheets/${remoteId.toString()}`);
-				} catch (deleteError: any) {
-					// A 404 means the remote record is already gone (e.g. it
-					// shared a remote id with another local timesheet that was
-					// deleted first, or was removed server-side). Treat that as
-					// success so the local timesheet can still be removed;
-					// rethrow any other failure.
-					if (deleteError?.status !== 404) {
-						throw deleteError;
-					}
-					console.info(
-						`Remote timesheet ${remoteId} already deleted, removing local timesheet ${timesheet.id}`,
-					);
-				}
-			}
+		if (remoteId !== undefined) {
+			dispatch(timesheetDeletionQueued(remoteId));
+		}
 
-			dispatch(timesheetDeleted(timesheet.id));
-		} catch (error: any) {
-			console.error(`Error while deleting sheet: ${error.toString()}`);
+		// Always delete the local timesheet immediately so deletion works
+		// offline and in the presence of network/DNS errors.
+		dispatch(timesheetDeleted(timesheet.id));
+
+		if (
+			remoteId !== undefined &&
+			getState().network?.isInternetReachable !== false
+		) {
+			await syncRemoteTimesheetDeletion(remoteId, dispatch, getState);
 		}
 	},
 );

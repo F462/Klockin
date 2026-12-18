@@ -3,8 +3,21 @@ import dayjs from 'dayjs';
 
 import {api} from 'src/features/account/utils/ApiClient';
 import type {AppDispatch} from 'src/features/data/context/store';
+import {
+	internetReachabilityChanged,
+	networkReducer,
+} from 'src/features/network/context/networkSlice';
+import {
+	selectAreAllTimesheetsInSync,
+	selectHasPendingTimesheetDeletions,
+} from 'src/features/synchronization/context/synchronizationSelectors';
 import {synchronizationReducer} from 'src/features/synchronization/context/synchronizationSlice';
-import {synchronizeTimesheet} from 'src/features/synchronization/middleware/synchronizationThunks';
+import {
+	deleteTimesheet,
+	synchronizePendingTimesheetDeletions,
+	synchronizeTimesheet,
+} from 'src/features/synchronization/middleware/synchronizationThunks';
+import {SyncState} from 'src/features/synchronization/types';
 import {timesheetEdited} from 'src/features/timesheets/context/timesheetActions';
 import {
 	timesheetsReducer,
@@ -14,7 +27,7 @@ import {fetchTimesheets} from 'src/features/timesheets/middleware/timesheetsThun
 import {Timesheet, TimesheetFromApi} from 'src/features/timesheets/types';
 
 jest.mock('src/features/account/utils/ApiClient', () => ({
-	api: {get: jest.fn(), post: jest.fn(), patch: jest.fn()},
+	api: {get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn()},
 	ApiClient: {getInstance: jest.fn()},
 }));
 
@@ -43,6 +56,7 @@ const makeTimesheets = (from: number, to: number): Array<TimesheetFromApi> =>
 const configureTestStore = () =>
 	configureStore({
 		reducer: {
+			network: networkReducer,
 			timesheets: timesheetsReducer,
 			synchronization: synchronizationReducer,
 		},
@@ -284,5 +298,105 @@ describe('fetchTimesheets', () => {
 			end: updatedTimesheet.end,
 			tags: 'planning,review',
 		});
+	});
+
+	it('deletes a known timesheet locally when network/DNS fails and skips it on fetch until synced', async () => {
+		const localId = 'local-known';
+		const remoteId = 42;
+		const timesheet: Timesheet = {
+			id: localId,
+			begin: '2026-03-01T08:00:00',
+			end: '2026-03-01T10:00:00',
+			project: 1,
+			activity: 1,
+		};
+		store.dispatch(
+			timesheetsUpdated({
+				timesheets: {[localId]: timesheet},
+				newTimesheetsIdTable: {[localId]: remoteId},
+			}),
+		);
+		(api.delete as jest.Mock).mockRejectedValueOnce(
+			new Error('Network request failed'),
+		);
+
+		await store.dispatch(deleteTimesheet({timesheet}));
+
+		expect(store.getState().timesheets.timesheets[localId]).toBeUndefined();
+		expect(
+			store.getState().timesheets.timesheetIdTable[localId],
+		).toBeUndefined();
+		expect(
+			store.getState().synchronization.timesheetDeletions?.[remoteId],
+		).toBe(SyncState.FAILED);
+		expect(selectHasPendingTimesheetDeletions(store.getState() as never)).toBe(
+			true,
+		);
+		expect(selectAreAllTimesheetsInSync(store.getState() as never)).toBe(false);
+
+		// Fetching from the server while deletion is pending must not re-add it.
+		(api.get as jest.Mock).mockResolvedValueOnce([makeTimesheet(remoteId)]);
+		await store.dispatch(fetchTimesheets());
+		expect(localTimesheetCount()).toBe(0);
+
+		// Retrying later succeeds and clears the pending deletion.
+		(api.delete as jest.Mock).mockResolvedValueOnce(undefined);
+		await store.dispatch(synchronizePendingTimesheetDeletions());
+		expect(api.delete).toHaveBeenCalledWith(`api/timesheets/${remoteId}`);
+		expect(
+			store.getState().synchronization.timesheetDeletions?.[remoteId],
+		).toBeUndefined();
+		expect(selectHasPendingTimesheetDeletions(store.getState() as never)).toBe(
+			false,
+		);
+		expect(selectAreAllTimesheetsInSync(store.getState() as never)).toBe(true);
+	});
+
+	it('queues deletion without calling the API when offline', async () => {
+		const localId = 'local-offline';
+		const remoteId = 77;
+		const timesheet: Timesheet = {
+			id: localId,
+			begin: '2026-03-01T08:00:00',
+			end: '2026-03-01T10:00:00',
+			project: 1,
+			activity: 1,
+		};
+		store.dispatch(internetReachabilityChanged(false));
+		store.dispatch(
+			timesheetsUpdated({
+				timesheets: {[localId]: timesheet},
+				newTimesheetsIdTable: {[localId]: remoteId},
+			}),
+		);
+
+		await store.dispatch(deleteTimesheet({timesheet}));
+
+		expect(api.delete).not.toHaveBeenCalled();
+		expect(store.getState().timesheets.timesheets[localId]).toBeUndefined();
+		expect(
+			store.getState().synchronization.timesheetDeletions?.[remoteId],
+		).toBe(SyncState.NOT_STARTED);
+	});
+
+	it('clears sync state when deleting a local-only timesheet', async () => {
+		const timesheet: Timesheet = {
+			id: 'local-only',
+			begin: '2026-03-01T08:00:00',
+			project: 1,
+			activity: 1,
+		};
+		store.dispatch(timesheetEdited(timesheet));
+		expect(selectAreAllTimesheetsInSync(store.getState() as never)).toBe(false);
+
+		await store.dispatch(deleteTimesheet({timesheet}));
+
+		expect(
+			store.getState().timesheets.timesheets['local-only'],
+		).toBeUndefined();
+		expect(
+			store.getState().synchronization.timesheets['local-only'],
+		).toBeUndefined();
+		expect(selectAreAllTimesheetsInSync(store.getState() as never)).toBe(true);
 	});
 });

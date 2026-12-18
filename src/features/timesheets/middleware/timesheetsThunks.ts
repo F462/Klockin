@@ -3,6 +3,7 @@ import uuid from 'react-native-uuid';
 
 import {api} from 'src/features/account/utils/ApiClient';
 import {createAppAsyncThunk} from 'src/features/data/middleware/createAppAsyncThunk';
+import {selectTimesheetDeletionsState} from 'src/features/synchronization/context/synchronizationSelectors';
 import {
 	selectKnownRemoteTimesheetIds,
 	selectOnlyLocalTimesheets,
@@ -53,6 +54,8 @@ export const fetchTimesheets = createAppAsyncThunk(
 
 			const onlyLocalTimesheets = selectOnlyLocalTimesheets(getState());
 
+			const pendingDeletedRemoteIds = selectTimesheetDeletionsState(getState());
+
 			const newTimesheetsIdTable: {[id: string]: number} = {};
 
 			const allTimesheets: {[id: string]: Timesheet} = {
@@ -76,6 +79,10 @@ export const fetchTimesheets = createAppAsyncThunk(
 				}
 
 				for (const element of response) {
+					if (pendingDeletedRemoteIds[element.id] !== undefined) {
+						continue;
+					}
+
 					const idInKnownRemoteTimesheetTable =
 						knownRemoteTimesheetIds[element.id];
 

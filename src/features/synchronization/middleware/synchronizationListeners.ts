@@ -20,7 +20,10 @@ import {Timesheet} from 'src/features/timesheets/types';
 import {selectHasUnsynchronizedUsers} from 'src/features/users/context/usersSelectors';
 import {synchronizeLocalUsers} from 'src/features/users/middleware/usersThunks';
 import {selectIsTimesheetSyncNeeded} from '../context/synchronizationSelectors';
-import {synchronizeTimesheet} from './synchronizationThunks';
+import {
+	synchronizePendingTimesheetDeletions,
+	synchronizeTimesheet,
+} from './synchronizationThunks';
 
 const syncTimesheet = async (
 	listenerApi: ListenerEffectAPI<RootState, AppDispatch>,
@@ -33,6 +36,8 @@ const runSyncOnAppStart = (startListening: AppStartListening) => {
 	startListening({
 		type: REHYDRATE,
 		effect: async (_action, listenerApi) => {
+			await listenerApi.dispatch(synchronizePendingTimesheetDeletions());
+
 			const timesheetsToSynchronize = selectTimesheetsToSynchronize(
 				listenerApi.getState(),
 			);
@@ -88,6 +93,8 @@ const runSyncOnReconnect = (startListening: AppStartListening) => {
 			if (isInternetReachable !== true) {
 				return;
 			}
+
+			await listenerApi.dispatch(synchronizePendingTimesheetDeletions());
 
 			const timesheetsToSynchronize = selectTimesheetsToSynchronize(
 				listenerApi.getState(),

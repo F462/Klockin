@@ -8,7 +8,10 @@ import type {
 } from 'src/features/data/context/store';
 import {internetReachabilityChanged} from 'src/features/network/context/networkSlice';
 import {synchronizationReducer} from 'src/features/synchronization/context/synchronizationSlice';
-import {timesheetSyncFailed} from 'src/features/synchronization/context/synchronizationSlice';
+import {
+	timesheetDeletionQueued,
+	timesheetSyncFailed,
+} from 'src/features/synchronization/context/synchronizationSlice';
 import {startSynchronizationListeners} from 'src/features/synchronization/middleware/synchronizationListeners';
 import {timesheetEdited} from 'src/features/timesheets/context/timesheetActions';
 import {timesheetsReducer} from 'src/features/timesheets/context/timesheetsSlice';
@@ -109,6 +112,29 @@ describe('synchronization reconnect listener', () => {
 		expect(EncryptedStorage.getItem).toHaveBeenCalledWith(
 			'pending-user-password--1',
 		);
+
+		listenerMiddleware.clearListeners();
+	});
+
+	it('retries pending timesheet deletions on reconnect', async () => {
+		jest.clearAllMocks();
+		(api.isConfigured as jest.Mock).mockReturnValue(true);
+		(api.delete as jest.Mock).mockResolvedValue(undefined);
+
+		const listenerMiddleware = createListenerMiddleware();
+		const store = configureTestStore(listenerMiddleware) as TestStore;
+		store.dispatch(timesheetDeletionQueued(99));
+		startSynchronizationListeners(
+			listenerMiddleware.startListening as AppStartListening,
+		);
+
+		store.dispatch(internetReachabilityChanged(true));
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+		expect(api.delete).toHaveBeenCalledWith('api/timesheets/99');
+		expect(
+			store.getState().synchronization.timesheetDeletions?.[99],
+		).toBeUndefined();
 
 		listenerMiddleware.clearListeners();
 	});

@@ -310,6 +310,8 @@
 	},
 	"synchronizationTitle": "Synchronization",
 	"synchronize": "Synchronize",
+	"deletedTimesheets": "Deleted timesheets",
+	"timesheetDeletionsSyncInProgress": "Synchronizing deleted timesheets...",
 	"entitySyncPending": "Waiting to synchronize",
 	"underTime": "Time remaining",
 	"useCurrentDateTime": "Use current date and time",

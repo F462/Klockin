@@ -4,12 +4,16 @@ import {
 	newTimesheetStarted,
 	timesheetStopped,
 } from 'src/features/activeTimesheet/context/activeTimesheetSlice';
-import {timesheetEdited} from 'src/features/timesheets/context/timesheetActions';
+import {
+	timesheetDeleted,
+	timesheetEdited,
+} from 'src/features/timesheets/context/timesheetActions';
 import {SynchronizationState, SyncState} from '../types';
 
 const initialState: SynchronizationState = {
 	timesheets: {},
 	errors: {},
+	timesheetDeletions: {},
 };
 
 const synchronizationSlice = createSlice({
@@ -46,9 +50,35 @@ const synchronizationSlice = createSlice({
 				state.errors[id] = errorMessage;
 			}
 		},
+		timesheetDeletionQueued(state, {payload: remoteId}: PayloadAction<number>) {
+			state.timesheetDeletions ??= {};
+			if (state.timesheetDeletions[remoteId] !== SyncState.RUNNING) {
+				state.timesheetDeletions[remoteId] = SyncState.NOT_STARTED;
+			}
+		},
+		timesheetDeletionStarted(
+			state,
+			{payload: remoteId}: PayloadAction<number>,
+		) {
+			state.timesheetDeletions ??= {};
+			state.timesheetDeletions[remoteId] = SyncState.RUNNING;
+		},
+		timesheetDeletionSynced(state, {payload: remoteId}: PayloadAction<number>) {
+			if (state.timesheetDeletions !== undefined) {
+				delete state.timesheetDeletions[remoteId];
+			}
+		},
+		timesheetDeletionFailed(state, {payload: remoteId}: PayloadAction<number>) {
+			state.timesheetDeletions ??= {};
+			state.timesheetDeletions[remoteId] = SyncState.FAILED;
+		},
 	},
 	extraReducers: (builder) => {
 		builder
+			.addCase(timesheetDeleted, (state, {payload: timesheetId}) => {
+				delete state.timesheets[timesheetId];
+				delete state.errors[timesheetId];
+			})
 			.addCase(timesheetStopped, (state, {payload: timesheetId}) => {
 				if (state.timesheets[timesheetId] !== SyncState.RUNNING) {
 					state.timesheets[timesheetId] = SyncState.NOT_STARTED;
@@ -71,5 +101,9 @@ export const {
 	timesheetSynchronizationStarted,
 	timesheetSynced,
 	timesheetSyncFailed,
+	timesheetDeletionQueued,
+	timesheetDeletionStarted,
+	timesheetDeletionSynced,
+	timesheetDeletionFailed,
 } = synchronizationSlice.actions;
 export const synchronizationReducer = synchronizationSlice.reducer;
