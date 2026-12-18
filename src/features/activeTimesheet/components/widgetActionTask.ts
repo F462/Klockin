@@ -7,6 +7,7 @@ import {
 	waitForStoreRehydration,
 } from 'src/features/data/context/store';
 import {getWorkingHoursInSeconds} from 'src/features/overview/utils/overviewUtils';
+import {waitForTimesheetSync} from 'src/features/synchronization/middleware/synchronizationThunks';
 import {
 	selectActiveTimesheet,
 	selectTimesheetListOfCurrentDay,
@@ -61,18 +62,22 @@ export const runWidgetAction = async ({action}: {action: string}) => {
 	const state = store.getState();
 	const activeTimesheetId = selectActiveTimesheetId(state);
 
+	let affectedTimesheetId = activeTimesheetId;
+
 	if (action === 'toggle') {
 		if (activeTimesheetId !== undefined) {
 			await store.dispatch(stopActiveTimesheet()).unwrap();
 		} else if (selectCanTimesheetBeStarted(state)) {
+			const newId = uuid.v4();
 			store.dispatch(
 				newTimesheetStarted({
-					id: uuid.v4(),
+					id: newId,
 					begin: new Date().toISOString(),
 					project: state.projects.selectedProjectId,
 					activity: state.activities.selectedActivityId,
 				}),
 			);
+			affectedTimesheetId = newId;
 		}
 	} else if (action === 'pause') {
 		if (activeTimesheetId !== undefined) {
@@ -80,6 +85,7 @@ export const runWidgetAction = async ({action}: {action: string}) => {
 		}
 	} else if (action === 'resume') {
 		await store.dispatch(resumePausedTimesheet()).unwrap();
+		affectedTimesheetId = selectActiveTimesheetId(store.getState());
 	} else if (action === 'stop') {
 		if (activeTimesheetId !== undefined) {
 			await store.dispatch(stopActiveTimesheet()).unwrap();
@@ -91,4 +97,11 @@ export const runWidgetAction = async ({action}: {action: string}) => {
 	await persistor.flush();
 	publishCurrentWidgetState();
 	syncActiveTimesheetNotification(store.getState());
+
+	if (affectedTimesheetId !== undefined) {
+		await waitForTimesheetSync(affectedTimesheetId);
+		await persistor.flush();
+		publishCurrentWidgetState();
+		syncActiveTimesheetNotification(store.getState());
+	}
 };

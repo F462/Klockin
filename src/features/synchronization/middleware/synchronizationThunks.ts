@@ -24,6 +24,36 @@ import {
 } from '../context/synchronizationSlice';
 
 const resyncTimesheetRequests: {[timesheetId: string]: Timesheet} = {};
+const activeSyncPromises: {[timesheetId: string]: Promise<void>} = {};
+
+/**
+ * Waits for any currently in-flight synchronization of `timesheetId` to settle
+ * (or until `timeoutMs` elapses) so short-lived background tasks can persist
+ * the resulting remote ID mapping before exiting.
+ */
+export const waitForTimesheetSync = async (
+	timesheetId: string,
+	timeoutMs = 15_000,
+): Promise<void> => {
+	const syncPromise = activeSyncPromises[timesheetId];
+	if (syncPromise === undefined) {
+		return;
+	}
+
+	let timeoutId: ReturnType<typeof setTimeout> | undefined;
+	try {
+		await Promise.race([
+			syncPromise,
+			new Promise<void>((resolve) => {
+				timeoutId = setTimeout(resolve, timeoutMs);
+			}),
+		]);
+	} finally {
+		if (timeoutId !== undefined) {
+			clearTimeout(timeoutId);
+		}
+	}
+};
 
 const syncRemoteTimesheetDeletion = async (
 	remoteId: number,
@@ -120,63 +150,72 @@ export const synchronizeTimesheet = createAppAsyncThunk<
 			return;
 		}
 
-		let response: TimesheetFromApi;
 		dispatch(timesheetSynchronizationStarted(timesheet.id));
-		try {
-			if (selectIsTimesheetKnownToServer(timesheet.id)(getState())) {
-				const remoteId = selectRemoteTimesheetId(timesheet.id)(getState());
-				console.info(
-					`Timesheet ${timesheet.id} is already known to server with remote ID ${remoteId}`,
-				);
-				response = await api.patch<TimesheetFromApi>(
-					`api/timesheets/${remoteId.toString()}`,
-					{
+		let syncPromise: Promise<void> | undefined;
+		syncPromise = (async () => {
+			let response: TimesheetFromApi;
+			try {
+				if (selectIsTimesheetKnownToServer(timesheet.id)(getState())) {
+					const remoteId = selectRemoteTimesheetId(timesheet.id)(getState());
+					console.info(
+						`Timesheet ${timesheet.id} is already known to server with remote ID ${remoteId}`,
+					);
+					response = await api.patch<TimesheetFromApi>(
+						`api/timesheets/${remoteId.toString()}`,
+						{
+							begin: timesheet.begin,
+							end: timesheet.end,
+							project: timesheet.project,
+							activity: timesheet.activity,
+							tags: timesheet.tags?.join(','),
+						},
+					);
+				} else {
+					console.info(
+						`Timesheet ${timesheet.id} is not yet known to server, so POST a new one`,
+					);
+					response = await api.post<TimesheetFromApi>('api/timesheets', {
 						begin: timesheet.begin,
 						end: timesheet.end,
 						project: timesheet.project,
 						activity: timesheet.activity,
 						tags: timesheet.tags?.join(','),
-					},
-				);
-			} else {
-				console.info(
-					`Timesheet ${timesheet.id} is not yet known to server, so POST a new one`,
-				);
-				response = await api.post<TimesheetFromApi>('api/timesheets', {
-					begin: timesheet.begin,
-					end: timesheet.end,
-					project: timesheet.project,
-					activity: timesheet.activity,
-					tags: timesheet.tags?.join(','),
-				});
-			}
+					});
+				}
 
-			dispatch(
-				timesheetSynced({
-					localId: timesheet.id,
-					remoteId: response.id,
-				}),
-			);
-
-			await dispatch(fetchTimesheets());
-		} catch (error: any) {
-			console.error(`Error while syncing sheet: ${error.toString()}`);
-			dispatch(
-				timesheetSyncFailed({
-					id: timesheet.id,
-					errorMessage:
-						(error?.message as string | undefined) ??
-						(error != null ? String(error) : 'Synchronization failed'),
-				}),
-			);
-		} finally {
-			const queuedTimesheet = resyncTimesheetRequests[timesheet.id];
-			if (queuedTimesheet !== undefined) {
-				delete resyncTimesheetRequests[timesheet.id];
-				dispatch(synchronizeTimesheet({timesheet: queuedTimesheet})).catch(
-					console.error,
+				dispatch(
+					timesheetSynced({
+						localId: timesheet.id,
+						remoteId: response.id,
+					}),
 				);
+
+				await dispatch(fetchTimesheets());
+			} catch (error: any) {
+				console.error(`Error while syncing sheet: ${error.toString()}`);
+				dispatch(
+					timesheetSyncFailed({
+						id: timesheet.id,
+						errorMessage:
+							(error?.message as string | undefined) ??
+							(error != null ? String(error) : 'Synchronization failed'),
+					}),
+				);
+			} finally {
+				if (activeSyncPromises[timesheet.id] === syncPromise) {
+					delete activeSyncPromises[timesheet.id];
+				}
+				const queuedTimesheet = resyncTimesheetRequests[timesheet.id];
+				if (queuedTimesheet !== undefined) {
+					delete resyncTimesheetRequests[timesheet.id];
+					dispatch(synchronizeTimesheet({timesheet: queuedTimesheet})).catch(
+						console.error,
+					);
+				}
 			}
-		}
+		})();
+
+		activeSyncPromises[timesheet.id] = syncPromise;
+		await syncPromise;
 	},
 );

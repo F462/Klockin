@@ -16,9 +16,13 @@ import {
 	deleteTimesheet,
 	synchronizePendingTimesheetDeletions,
 	synchronizeTimesheet,
+	waitForTimesheetSync,
 } from 'src/features/synchronization/middleware/synchronizationThunks';
 import {SyncState} from 'src/features/synchronization/types';
-import {timesheetEdited} from 'src/features/timesheets/context/timesheetActions';
+import {
+	timesheetDeleted,
+	timesheetEdited,
+} from 'src/features/timesheets/context/timesheetActions';
 import {
 	timesheetsReducer,
 	timesheetsUpdated,
@@ -398,5 +402,95 @@ describe('fetchTimesheets', () => {
 			store.getState().synchronization.timesheets['local-only'],
 		).toBeUndefined();
 		expect(selectAreAllTimesheetsInSync(store.getState() as never)).toBe(true);
+	});
+
+	it('preserves a local timesheet started while fetchTimesheets is in flight', async () => {
+		let resolveFetch: ((value: Array<TimesheetFromApi>) => void) | undefined;
+		(api.get as jest.Mock).mockImplementationOnce(
+			() =>
+				new Promise<Array<TimesheetFromApi>>((resolve) => {
+					resolveFetch = resolve;
+				}),
+		);
+
+		const fetchPromise = store.dispatch(fetchTimesheets());
+
+		const resumedTimesheet: Timesheet = {
+			id: 'local-resumed-in-flight',
+			begin: '2026-03-01T11:00:00',
+			project: 1,
+			activity: 1,
+		};
+		store.dispatch(timesheetEdited(resumedTimesheet));
+
+		resolveFetch?.([makeTimesheet(7)]);
+		await fetchPromise;
+
+		const {timesheets, timesheetIdTable} = store.getState().timesheets;
+		expect(timesheets['local-resumed-in-flight']).toEqual(resumedTimesheet);
+		expect(timesheetIdTable['local-resumed-in-flight']).toBeUndefined();
+		expect(localTimesheetCount()).toBe(2);
+	});
+
+	it('does not resurrect a local-only timesheet deleted while fetchTimesheets is in flight', async () => {
+		const localId = 'local-deleted-in-flight';
+		store.dispatch(
+			timesheetEdited({
+				id: localId,
+				begin: '2026-03-01T08:00:00',
+				project: 1,
+				activity: 1,
+			}),
+		);
+
+		let resolveFetch: ((value: Array<TimesheetFromApi>) => void) | undefined;
+		(api.get as jest.Mock).mockImplementationOnce(
+			() =>
+				new Promise<Array<TimesheetFromApi>>((resolve) => {
+					resolveFetch = resolve;
+				}),
+		);
+
+		const fetchPromise = store.dispatch(fetchTimesheets());
+		store.dispatch(timesheetDeleted(localId));
+
+		resolveFetch?.([]);
+		await fetchPromise;
+
+		expect(store.getState().timesheets.timesheets[localId]).toBeUndefined();
+	});
+
+	it('waitForTimesheetSync resolves after an in-flight sync finishes', async () => {
+		const localId = 'local-wait-sync';
+		const timesheet: Timesheet = {
+			id: localId,
+			begin: '2026-03-01T08:00:00',
+			project: 1,
+			activity: 1,
+		};
+		store.dispatch(
+			timesheetsUpdated({
+				timesheets: {[localId]: timesheet},
+				newTimesheetsIdTable: {},
+			}),
+		);
+
+		let resolvePost: ((value: TimesheetFromApi) => void) | undefined;
+		(api.post as jest.Mock).mockImplementationOnce(
+			() =>
+				new Promise<TimesheetFromApi>((resolve) => {
+					resolvePost = resolve;
+				}),
+		);
+		(api.get as jest.Mock).mockResolvedValueOnce([makeTimesheet(555)]);
+
+		const syncPromise = store.dispatch(synchronizeTimesheet({timesheet}));
+		const waitPromise = waitForTimesheetSync(localId, 5_000);
+
+		resolvePost?.(makeTimesheet(555));
+		await waitPromise;
+		await syncPromise;
+
+		expect(store.getState().timesheets.timesheetIdTable[localId]).toBe(555);
 	});
 });

@@ -50,17 +50,7 @@ export const fetchTimesheets = createAppAsyncThunk(
 			const begin = dayjs().startOf('year');
 			const end = dayjs().endOf('year');
 
-			const knownRemoteTimesheetIds = selectKnownRemoteTimesheetIds(getState());
-
-			const onlyLocalTimesheets = selectOnlyLocalTimesheets(getState());
-
-			const pendingDeletedRemoteIds = selectTimesheetDeletionsState(getState());
-
-			const newTimesheetsIdTable: {[id: string]: number} = {};
-
-			const allTimesheets: {[id: string]: Timesheet} = {
-				...onlyLocalTimesheets,
-			};
+			const fetchedElements: Array<TimesheetFromApi> = [];
 
 			let page = 1;
 			for (;;) {
@@ -78,28 +68,7 @@ export const fetchTimesheets = createAppAsyncThunk(
 					throw error;
 				}
 
-				for (const element of response) {
-					if (pendingDeletedRemoteIds[element.id] !== undefined) {
-						continue;
-					}
-
-					const idInKnownRemoteTimesheetTable =
-						knownRemoteTimesheetIds[element.id];
-
-					const id = (() => {
-						if (idInKnownRemoteTimesheetTable) {
-							return idInKnownRemoteTimesheetTable;
-						}
-
-						const newId = uuid.v4();
-
-						newTimesheetsIdTable[newId] = element.id;
-
-						return newId;
-					})();
-
-					allTimesheets[id] = {...element, id};
-				}
+				fetchedElements.push(...response);
 
 				// A short page is the last page, so we have all the data.
 				if (response.length < TIMESHEET_PAGE_SIZE) {
@@ -107,6 +76,45 @@ export const fetchTimesheets = createAppAsyncThunk(
 				}
 
 				page += 1;
+			}
+
+			// Snapshot local state after the network requests finish so that
+			// timesheets started, edited, synced, or deleted while the fetch
+			// was in flight are not overwritten or resurrected.
+			const currentState = getState();
+			const knownRemoteTimesheetIds =
+				selectKnownRemoteTimesheetIds(currentState);
+			const onlyLocalTimesheets = selectOnlyLocalTimesheets(currentState);
+			const pendingDeletedRemoteIds =
+				selectTimesheetDeletionsState(currentState);
+
+			const newTimesheetsIdTable: {[id: string]: number} = {};
+
+			const allTimesheets: {[id: string]: Timesheet} = {
+				...onlyLocalTimesheets,
+			};
+
+			for (const element of fetchedElements) {
+				if (pendingDeletedRemoteIds[element.id] !== undefined) {
+					continue;
+				}
+
+				const idInKnownRemoteTimesheetTable =
+					knownRemoteTimesheetIds[element.id];
+
+				const id = (() => {
+					if (idInKnownRemoteTimesheetTable) {
+						return idInKnownRemoteTimesheetTable;
+					}
+
+					const newId = uuid.v4();
+
+					newTimesheetsIdTable[newId] = element.id;
+
+					return newId;
+				})();
+
+				allTimesheets[id] = {...element, id};
 			}
 
 			// Preserve local timesheets that are already synced (registered in
@@ -117,7 +125,7 @@ export const fetchTimesheets = createAppAsyncThunk(
 			// dangling active timesheet id, so a just-started timesheet would
 			// no longer be considered running.
 			const {timesheets: localTimesheets, timesheetIdTable} =
-				getState().timesheets;
+				currentState.timesheets;
 			for (const localId of Object.keys(localTimesheets)) {
 				if (
 					timesheetIdTable[localId] !== undefined &&
