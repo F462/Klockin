@@ -23,6 +23,10 @@ import {formatSignedDurationInSeconds} from '../utils/overviewUtils';
 import {MonthDetailCard} from './MonthDetailCard';
 
 const styles = StyleSheet.create({
+	screenContainer: {
+		flex: 1,
+		paddingBottom: 20,
+	},
 	container: {
 		gap: 16,
 		marginHorizontal: 16,
@@ -114,8 +118,11 @@ export const OverviewScreen = () => {
 	// run the screen has nothing to display yet.
 	if (monthlyOverview === null) {
 		return (
-			<View style={styles.loadingContainer} testID="overviewScreen">
-				<ActivityIndicator />
+			<View style={styles.screenContainer} testID="overviewScreen">
+				<View style={styles.loadingContainer}>
+					<ActivityIndicator />
+				</View>
+				<AdBanner />
 			</View>
 		);
 	}
@@ -126,49 +133,51 @@ export const OverviewScreen = () => {
 		null;
 
 	return (
-		<RefreshView style={styles.refreshView}>
-			<View style={styles.container} testID="overviewScreen">
-				<View style={[styles.card, dynamicStyles.yearTotal]}>
-					<View style={styles.row}>
-						<Text variant="titleMedium">{t('total')}</Text>
-						<Text
-							variant="titleMedium"
-							style={{
-								color: yearIsPositive
-									? dynamicStyles.yearTotalDeltaPositive.color
-									: dynamicStyles.yearTotalDeltaNegative.color,
-							}}>
-							{formatSignedDurationInSeconds(
-								monthlyOverview.yearDeltaInSeconds,
-							)}
-						</Text>
+		<View style={styles.screenContainer}>
+			<RefreshView style={styles.refreshView}>
+				<View style={styles.container} testID="overviewScreen">
+					<View style={[styles.card, dynamicStyles.yearTotal]}>
+						<View style={styles.row}>
+							<Text variant="titleMedium">{t('total')}</Text>
+							<Text
+								variant="titleMedium"
+								style={{
+									color: yearIsPositive
+										? dynamicStyles.yearTotalDeltaPositive.color
+										: dynamicStyles.yearTotalDeltaNegative.color,
+								}}>
+								{formatSignedDurationInSeconds(
+									monthlyOverview.yearDeltaInSeconds,
+								)}
+							</Text>
+						</View>
 					</View>
-				</View>
 
-				<Text
-					variant="bodySmall"
-					style={[styles.footerText, dynamicStyles.footerText]}>
-					{t('overtimeBasedOnWorkingHours')}
-				</Text>
+					<Text
+						variant="bodySmall"
+						style={[styles.footerText, dynamicStyles.footerText]}>
+						{t('overtimeBasedOnWorkingHours')}
+					</Text>
 
-				<OptionSelector
-					options={monthlyOverview.months.map((month) => ({
-						value: String(month.month),
-						label: month.label,
-					}))}
-					selectedValue={String(selectedMonth)}
-					label={t('monthlyBreakdown')}
-					onSelection={(value) => setSelectedMonth(Number(value))}
-				/>
-
-				{selectedMonthDetail && (
-					<MonthDetailCard
-						detail={selectedMonthDetail}
-						onDayPress={(date) => navigation.navigate('Timesheets', {date})}
+					<OptionSelector
+						options={monthlyOverview.months.map((month) => ({
+							value: String(month.month),
+							label: month.label,
+						}))}
+						selectedValue={String(selectedMonth)}
+						label={t('monthlyBreakdown')}
+						onSelection={(value) => setSelectedMonth(Number(value))}
 					/>
-				)}
-				<AdBanner />
-			</View>
-		</RefreshView>
+
+					{selectedMonthDetail && (
+						<MonthDetailCard
+							detail={selectedMonthDetail}
+							onDayPress={(date) => navigation.navigate('Timesheets', {date})}
+						/>
+					)}
+				</View>
+			</RefreshView>
+			<AdBanner />
+		</View>
 	);
 };
